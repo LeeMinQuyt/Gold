@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Thanh toán — YM Jewelry</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles/styles.css">
+</head>
+<body>
+  <div class="announcement">YM JEWELRY · THANH TOÁN</div>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">YM</span><span class="brand-name">JEWELRY</span></a>
+    <nav class="main-nav"><a href="cart.html">← Quay lại giỏ hàng</a><a href="policies.html#payment">Chính sách thanh toán</a></nav>
+  </header>
+  <main class="checkout-page">
+    <div class="checkout-heading">
+      <p class="eyebrow">BƯỚC 2 · THÔNG TIN VÀ THANH TOÁN</p>
+      <h1>Hoàn tất đơn hàng</h1>
+      <p>Điền thông tin nhận hàng và chọn phương thức thanh toán phù hợp.</p>
+    </div>
+    <section id="checkout-empty-state" class="checkout-empty-state" hidden>
+      <span aria-hidden="true">♡</span><h2>Chưa có sản phẩm để thanh toán</h2>
+      <p>Hãy thêm sản phẩm vào giỏ hàng trước khi tiếp tục.</p>
+      <a class="button button-dark" href="cart.html">Quay lại giỏ hàng <span>↗</span></a>
+    </section>
+    <p id="checkout-login-prompt"><a href="login.html?next=checkout.html">Đăng nhập</a> để dùng thông tin nhận hàng đã lưu hoặc tiếp tục đặt hàng không cần tài khoản.</p>
+    <div class="checkout-grid" id="checkout-grid">
+      <form id="guest-checkout" class="checkout-form" novalidate>
+        <h2>Thông tin nhận hàng</h2>
+        <label>Họ và tên<input name="name" autocomplete="name" required></label>
+        <div class="checkout-two">
+          <label>Số điện thoại<input name="phone" type="tel" autocomplete="tel" pattern="[0-9+ ]{9,15}" required></label>
+          <label>Email <span>(không bắt buộc)</span><input name="email" type="email" autocomplete="email"></label>
+        </div>
+        <label>Địa chỉ nhận hàng<input name="address" autocomplete="street-address" required></label>
+        <div class="checkout-two">
+          <label>Tỉnh / thành phố<input name="province" autocomplete="address-level1" required></label>
+          <label>Khu vực giao hàng<select name="shippingZone" required><option value="HCM_INNER">Nội thành TP. Hồ Chí Minh</option><option value="HCM_OUTER">Ngoại thành TP. Hồ Chí Minh</option><option value="PROVINCE_TOWN">Thành phố / thị trấn</option><option value="PROVINCE_DISTRICT">Huyện</option><option value="REMOTE_ISLAND">Vùng sâu, vùng xa / hải đảo</option></select></label>
+        </div>
+        <label>Ghi chú cho YM<textarea name="note" rows="3"></textarea></label>
+        <fieldset>
+          <legend>Phương thức thanh toán</legend>
+          <label class="radio-choice"><input type="radio" name="payment" value="cod" checked> Thanh toán khi nhận hàng (COD)</label>
+          <label class="radio-choice"><input type="radio" name="payment" value="bank"> Chuyển khoản ngân hàng</label>
+        </fieldset>
+        <section class="bank-transfer-box" id="bank-transfer-box" hidden aria-live="polite">
+          <div class="bank-transfer-copy">
+            <p class="eyebrow">THANH TOÁN VIETQR</p>
+            <h3>Quét mã để chuyển khoản</h3>
+            <p class="bank-transfer-total-label">Số tiền cần chuyển</p>
+            <strong class="bank-transfer-total" id="bank-transfer-total">0₫</strong>
+            <dl class="bank-details">
+              <div><dt>Ngân hàng</dt><dd>TPBank</dd></div>
+              <div><dt>Chủ tài khoản</dt><dd>Lê Bình Cương Quyết</dd></div>
+              <div><dt>Số tài khoản</dt><dd><span>04251956901</span><button type="button" class="copy-bank-value" data-copy="04251956901">Sao chép</button></dd></div>
+              <div><dt>Nội dung chuyển khoản</dt><dd><span id="bank-transfer-content"></span><button type="button" class="copy-bank-value" id="copy-transfer-content">Sao chép</button></dd></div>
+            </dl>
+          </div>
+          <img class="bank-qr" id="bank-qr" alt="Mã QR VietQR TPBank đã điền sẵn số tiền và nội dung chuyển khoản">
+          <p class="bank-transfer-hint">Kiểm tra đúng tên người nhận, số tiền và nội dung trên ứng dụng ngân hàng trước khi xác nhận.</p>
+        </section>
+        <p class="checkout-form-message" id="checkout-form-message" role="alert" hidden></p>
+        <button class="button button-dark" type="submit" id="checkout-submit">Gửi yêu cầu đặt hàng <span>↗</span></button>
+        <p class="checkout-disclaimer">Khách đã đăng nhập được giữ hàng cho đơn chuyển khoản trong 30 phút. Đơn khách vãng lai không giữ tồn kho. YM xác nhận thanh toán sau khi đối soát giao dịch.</p>
+      </form>
+      <aside class="checkout-summary">
+        <div class="checkout-summary-heading"><div><p class="eyebrow">BƯỚC 1 · ĐÃ HOÀN TẤT</p><h2>Đơn hàng</h2></div><a href="cart.html">Sửa giỏ</a></div>
+        <div id="checkout-items"></div>
+        <div class="checkout-total"><span>Tạm tính</span><strong id="checkout-subtotal">0₫</strong></div>
+        <div class="checkout-total"><span>Phí giao hàng</span><strong id="checkout-shipping">0₫</strong></div>
+        <div class="checkout-total"><span>Tổng thanh toán</span><strong id="checkout-total">0₫</strong></div>
+      </aside>
+    </div>
+    <section class="checkout-success" id="checkout-success" role="dialog" aria-modal="true" aria-labelledby="success-title" aria-describedby="success-description" hidden>
+      <a class="checkout-success-close" href="products.html" aria-label="Đóng thông báo">×</a>
+      <span class="success-check" aria-hidden="true">✓</span>
+      <p class="eyebrow">YÊU CẦU ĐÃ ĐƯỢC GHI NHẬN</p>
+      <h2 id="success-title">Cảm ơn bạn đã chọn YM.</h2>
+      <p class="success-reference">Mã tham khảo <strong id="order-reference"></strong></p>
+      <img class="success-payment-qr" id="success-payment-qr" alt="Mã QR thanh toán cho đơn hàng">
+      <p class="success-payment-total" id="success-payment-total" hidden></p>
+      <p id="success-description">YM đã ghi nhận đơn hàng của bạn.</p>
+      <a id="guest-order-lookup-link" href="order-lookup.html">Tra cứu trạng thái đơn hàng</a>
+      <a class="button button-dark" href="products.html">Tiếp tục mua sắm <span>↗</span></a>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="footer-bottom"><small>© 2026 YM Jewelry. All rights reserved.</small></div></footer>
+  <script src="frontend-config.js"></script><script src="/src/features/cart/cart-api.js"></script><script src="/src/features/checkout/checkout.js"></script>
+<script src="/src/shared/site-navigation.js"></script>
+</body>
+</html>

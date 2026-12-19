@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Tra cứu đơn hàng — YM Jewelry</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/src/styles/styles.css">
+</head>
+
+<body>
+    <div class="announcement">YM JEWELRY · TRA CỨU ĐƠN HÀNG</div>
+    <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">YM</span><span
+                class="brand-name">JEWELRY</span></a>
+        <nav class="main-nav"><a href="products.html">Sản phẩm</a><a href="story.html">Câu chuyện YM</a><a
+                href="services.html">Dịch vụ</a><a href="ring-size-guide.html">Hướng dẫn đo size nhẫn</a><a
+                href="policies.html">Chính sách</a><a href="promotions.html">Khuyến mãi</a><a href="contact.html">Liên
+                hệ</a></nav>
+        <div class="header-actions"><a class="icon-button account-button" href="customer-account.html"
+                aria-label="Tài khoản" title="Tài khoản"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.5" />
+                    <path d="M4.5 21c.5-4.2 3-6.3 7.5-6.3s7 2.1 7.5 6.3" />
+                </svg></a><a class="icon-button cart-button" href="cart.html" aria-label="Giỏ hàng"
+                title="Giỏ hàng"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 2-1.6L21 8H6" />
+                    <circle cx="10" cy="20" r="1" />
+                    <circle cx="18" cy="20" r="1" />
+                </svg><span class="header-cart-count" data-header-cart-count hidden>0</span></a></div>
+    </header>
+    <main class="order-lookup-page">
+        <p class="eyebrow">THEO DÕI ĐƠN HÀNG YM</p>
+        <h1>Tra cứu đơn hàng</h1>
+        <p>Nhập mã đơn và số điện thoại đã dùng khi đặt hàng.</p>
+        <form id="order-lookup-form"><label>Mã đơn hàng<input name="orderCode" autocomplete="off" placeholder="YM..."
+                    required></label><label>Số điện thoại nhận hàng<input name="phone" type="tel" autocomplete="tel"
+                    required></label><button class="button button-dark" type="submit">Xem trạng thái đơn ↗</button>
+        </form>
+        <p id="order-lookup-message" role="status" hidden></p>
+        <section id="order-lookup-result" hidden>
+            <h2 id="lookup-code"></h2>
+            <p id="lookup-status"></p>
+            <p id="lookup-date"></p>
+            <ul id="lookup-items"></ul><strong id="lookup-total"></strong>
+            <p>Nếu cần hỗ trợ về đơn hàng, vui lòng <a href="contact.html">liên hệ YM</a>.</p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-bottom"><small>© 2026 YM Jewelry</small></div>
+    </footer>
+    <script src="frontend-config.js"></script>
+    <script src="/src/features/cart/cart-api.js"></script>
+    <script src="/src/features/orders/order-lookup.js"></script>
+    <script src="/src/shared/site-navigation.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,5 @@
+async (page) => {
+ await page.goto('http://localhost:4173/promotions.html');await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Mở menu',exact:true}).click();await page.locator('.mobile-nav-panel a[href="ring-size-guide.html"]').click();await page.waitForURL('**/ring-size-guide.html');await page.screenshot({path:'output/playwright/ring-guide-mobile.png',fullPage:true});
+ await page.setViewportSize({width:1440,height:1000});await page.goto('http://localhost:4173/customer-account.html#orders');await page.locator('.customer-order-row').first().waitFor();const order=await page.locator('.customer-order-row').first().textContent();if(!order.includes('Đã hủy'))throw Error('Order not cancelled');const profile=await page.locator('#summary-name').textContent();if(profile!=='Khách FE đã cập nhật')throw Error('Profile not saved');
+ await page.goto('http://localhost:4173/cart.html');await page.locator('#cart-page-empty').waitFor();return {mobileGuide:'PASS',cancelledOrder:'PASS',updatedProfile:'PASS',cartEmptyAfterRemove:'PASS'};
+}

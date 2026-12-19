@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tài khoản của tôi — YM Jewelry</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles/styles.css">
+</head>
+<body class="auth-body customer-body" data-customer-page="account">
+  <header class="auth-header"><a class="brand" href="index.html" aria-label="YM Jewelry, về trang chủ"><span class="brand-mark">YM</span><span class="brand-name">JEWELRY</span></a><div class="customer-header-actions"><a href="products.html">Tiếp tục mua sắm</a><button id="customer-signout" type="button">Đăng xuất</button></div></header>
+  <main class="customer-account-page">
+    <div class="customer-welcome"><div><p class="eyebrow">TÀI KHOẢN YM</p><h1>Xin chào, <span id="customer-name-heading">bạn</span></h1><p>Quản lý thông tin và đơn hàng của bạn tại đây.</p></div><span class="customer-preview-label">Môi trường local</span></div>
+    <div class="customer-dashboard">
+      <nav class="customer-sidebar" aria-label="Mục tài khoản">
+        <button class="customer-tab active" type="button" data-account-view="overview">Tổng quan</button>
+        <button class="customer-tab" type="button" data-account-view="orders">Đơn hàng</button>
+        <button class="customer-tab" type="button" data-account-view="profile">Thông tin cá nhân</button>
+        <button class="customer-tab" type="button" data-account-view="addresses">Địa chỉ nhận hàng</button>
+        <button class="customer-tab" type="button" data-account-view="wishlist">Sản phẩm yêu thích</button>
+      </nav>
+      <div class="customer-content">
+        <section class="customer-view" data-view="overview">
+          <div class="customer-view-heading"><div><p class="eyebrow">TỔNG QUAN</p><h2>Hồ sơ của bạn</h2></div><button class="customer-inline-link" type="button" data-open-view="profile">Chỉnh sửa thông tin</button></div>
+          <div class="customer-profile-summary"><div><span>Họ và tên</span><strong id="summary-name">Chưa cập nhật</strong></div><div><span>Email</span><strong id="summary-email">Chưa cập nhật</strong></div><div><span>Số điện thoại</span><strong id="summary-phone">Chưa cập nhật</strong></div></div>
+          <div class="customer-order-teaser"><div><p class="eyebrow">ĐƠN HÀNG GẦN ĐÂY</p><h3>Chưa có đơn hàng</h3><p>Đơn hàng của bạn sẽ xuất hiện ở đây sau khi đặt hàng.</p></div><button class="customer-inline-link" type="button" data-open-view="orders">Xem đơn hàng</button></div>
+        </section>
+        <section class="customer-view" data-view="orders" hidden>
+          <div class="customer-view-heading"><div><p class="eyebrow">LỊCH SỬ MUA SẮM</p><h2>Đơn hàng của tôi</h2></div></div>
+          <div class="customer-empty" id="customer-order-empty"><span aria-hidden="true">◇</span><h3>Chưa có đơn hàng nào</h3><p>Khi bạn đặt hàng, trạng thái và thông tin đơn sẽ được lưu tại đây.</p><a class="button button-dark" href="products.html">Khám phá sản phẩm <span>↗</span></a></div>
+          <p id="orders-message" class="auth-message" role="status" hidden></p>
+          <div class="customer-order-list" id="customer-order-list" hidden></div>
+        </section>
+        <section class="customer-view" data-view="profile" hidden>
+          <div class="customer-view-heading"><div><p class="eyebrow">THÔNG TIN CỦA BẠN</p><h2>Thông tin cá nhân</h2></div></div>
+          <form class="customer-edit-form" id="profile-form"><label>Họ và tên<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Số điện thoại<input name="phone" type="tel" autocomplete="tel" pattern="[0-9+ ]{9,15}" required></label><p class="auth-message" id="profile-message" role="status" hidden></p><button class="button button-dark" type="submit">Lưu thay đổi <span>↗</span></button></form>
+        </section>
+        <section class="customer-view" data-view="addresses" hidden>
+          <div class="customer-view-heading"><div><p class="eyebrow">GIAO HÀNG NHANH HƠN</p><h2>Địa chỉ nhận hàng</h2></div></div>
+          <div class="customer-address-list" id="customer-address-list"></div>
+          <form class="customer-edit-form" id="address-form"><label>Người nhận<input name="recipientName" autocomplete="name" required></label><label>Số điện thoại nhận hàng<input name="phone" type="tel" autocomplete="tel" required></label><label>Địa chỉ nhận hàng<textarea name="address" rows="3" placeholder="Số nhà, đường, phường/xã, quận/huyện" required></textarea></label><label>Tỉnh / thành phố<input name="province" autocomplete="address-level1" required></label><p class="auth-message" id="address-message" role="status" hidden></p><div class="customer-form-actions"><button class="button button-dark" type="submit">Lưu địa chỉ <span>↗</span></button><button id="address-cancel-edit" class="customer-inline-link" type="button" hidden>Hủy chỉnh sửa</button></div></form>
+        </section>
+        <section class="customer-view" data-view="wishlist" hidden>
+          <div class="customer-view-heading"><div><p class="eyebrow">ĐÃ LƯU</p><h2>Sản phẩm yêu thích</h2></div></div>
+          <p class="auth-message" id="wishlist-message" role="status" hidden></p>
+          <div class="customer-wishlist-list" id="customer-wishlist-list"></div>
+        </section>
+      </div>
+    </div>
+    <p class="auth-demo-note customer-storage-note">Hồ sơ, địa chỉ và lịch sử đơn hàng được lưu trong tài khoản YM.</p>
+  </main>
+  <footer class="auth-footer"><a href="policies.html#privacy">Chính sách bảo mật</a><span>© 2026 YM Jewelry</span><a href="order-lookup.html">Tra cứu đơn vãng lai</a><a href="contact.html">Cần hỗ trợ?</a></footer>
+  <script src="frontend-config.js"></script><script src="/src/features/auth/customer-auth.js"></script>
+</body>
+</html>

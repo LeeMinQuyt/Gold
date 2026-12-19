@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tạo tài khoản — YM Jewelry</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles/styles.css">
+</head>
+<body class="auth-body" data-customer-page="register">
+  <header class="auth-header"><a class="brand" href="index.html" aria-label="YM Jewelry, về trang chủ"><span class="brand-mark">YM</span><span class="brand-name">JEWELRY</span></a><a href="products.html">Tiếp tục mua sắm</a></header>
+  <main class="auth-layout auth-layout-register">
+    <aside class="auth-story">
+      <div class="auth-jewel-mark" aria-hidden="true"><span>YM</span><i></i></div>
+      <p class="auth-kicker">THÀNH VIÊN YM</p>
+      <h1>Một nơi dành riêng cho bạn.</h1>
+      <p class="auth-story-copy">Tạo tài khoản để quản lý thông tin nhận hàng và theo dõi hành trình đơn hàng dễ dàng hơn.</p>
+      <div class="auth-benefits"><span>Thông tin của bạn được bảo mật</span><span>Chăm sóc và bảo hành thuận tiện</span></div>
+    </aside>
+    <section class="auth-panel" aria-labelledby="auth-title">
+      <p class="eyebrow">BẮT ĐẦU CÙNG YM</p>
+      <h2 id="auth-title">Tạo tài khoản</h2>
+      <p class="auth-intro">Chỉ cần một vài thông tin để tạo hồ sơ khách hàng.</p>
+      <form class="auth-form" id="register-form" novalidate>
+        <label>Họ và tên<input name="name" autocomplete="name" placeholder="Tên của bạn" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" placeholder="ten@email.com" required></label>
+        <label>Số điện thoại<input name="phone" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9+ ]{9,15}" placeholder="09xx xxx xxx" required></label>
+        <label>Mật khẩu<span class="password-wrap"><input name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Ít nhất 8 ký tự" required><button type="button" class="password-toggle" aria-label="Hiện mật khẩu">Hiện</button></span></label>
+        <label>Nhập lại mật khẩu<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Nhập lại mật khẩu" required></label>
+        <label class="remember-choice auth-terms"><input name="terms" type="checkbox" required> Tôi đồng ý với <a href="policies.html#terms">Điều khoản sử dụng</a> và <a href="policies.html#privacy">Chính sách bảo mật</a>.</label>
+        <p class="auth-message" id="register-message" role="alert" hidden></p>
+        <button class="button button-dark auth-submit" type="submit">Tạo tài khoản <span>↗</span></button>
+      </form>
+      <p class="auth-switch">Đã có tài khoản? <a href="login.html">Đăng nhập</a></p>
+      <p class="auth-demo-note">Tài khoản được lưu trong MySQL local; mật khẩu được băm trước khi lưu. Hãy dùng thông tin thử nghiệm riêng.</p>
+    </section>
+  </main>
+  <footer class="auth-footer"><a href="policies.html#privacy">Chính sách bảo mật</a><span>© 2026 YM Jewelry</span><a href="contact.html">Cần hỗ trợ?</a></footer>
+  <script src="frontend-config.js"></script><script src="/src/features/auth/customer-auth.js"></script>
+</body>
+</html>

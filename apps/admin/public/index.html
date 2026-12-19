@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#292723">
+  <title>YM Jewelry · Quản trị</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/extras.css">
+  <script src="/admin-extras.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="YM Jewelry, về Dashboard"><span class="brand-mark">YM</span><span class="brand-name">JEWELRY<small>Quản trị cửa hàng</small></span></a>
+      <div class="workspace-label">Không gian làm việc</div>
+      <nav class="side-nav" aria-label="Điều hướng quản trị">
+        <a href="#dashboard" data-route="dashboard"><span class="nav-icon">▦</span> Tổng quan</a>
+        <a href="#orders" data-route="orders"><span class="nav-icon">▤</span> Đơn hàng <span class="nav-count" id="nav-order-count">0</span></a>
+        <a href="#pos" data-route="pos"><span class="nav-icon">✧</span> Bán tại quầy</a>
+        <div class="nav-divider">Hàng hóa</div>
+        <a href="#products" data-route="products"><span class="nav-icon">◇</span> Sản phẩm</a>
+        <a href="#inventory" data-route="inventory"><span class="nav-icon">▥</span> Tồn kho</a>
+        <a href="#promotions" data-route="promotions"><span class="nav-icon">%</span> Khuyến mãi</a>
+        <div class="nav-divider">Con người</div>
+        <a href="#customers" data-route="customers"><span class="nav-icon">♙</span> Khách hàng</a>
+        <a href="#staff" data-route="staff"><span class="nav-icon">♧</span> Nhân viên & quyền</a>
+        <a href="#login" data-route="login"><span class="nav-icon">⇥</span> Đăng nhập</a>
+      </nav>
+      <div class="side-bottom"><span class="demo-dot"></span> YM Admin <small>Dữ liệu từ MySQL</small></div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><button class="menu-toggle" id="menu-toggle" aria-label="Mở menu">☰</button><div class="topbar-path">YM Jewelry <span>/</span> <strong id="topbar-title">Tổng quan</strong></div><div class="topbar-right"><span class="preview-pill">MySQL đang kết nối</span><button class="btn btn-sm" id="admin-logout" data-xaction="logout" hidden>Đăng xuất</button><span class="avatar" title="Tài khoản quản trị">YM</span></div></header>
+      <main id="app" tabindex="-1"></main>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

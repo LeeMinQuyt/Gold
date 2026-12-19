@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sản phẩm — YM Jewelry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles/styles.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+
+<body>
+  <div class="announcement">ƯU ĐÃI ĐẶC BIỆT · MIỄN PHÍ GIAO HÀNG CHO ĐƠN TỪ 1.000.000₫</div>
+  <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">YM</span><span
+        class="brand-name">JEWELRY</span></a>
+    <nav class="main-nav"><a href="products.html">Sản phẩm</a><a href="story.html">Câu chuyện YM</a><a
+        href="services.html">Dịch vụ</a><a href="ring-size-guide.html">Hướng dẫn đo size nhẫn</a><a
+        href="policies.html">Chính sách</a><a href="promotions.html">Khuyến mãi</a><a href="contact.html">Liên hệ</a>
+    </nav>
+    <div class="header-actions"><a class="icon-button account-button" href="customer-account.html" aria-label="Tài khoản" title="Tài khoản"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.5-4.2 3-6.3 7.5-6.3s7 2.1 7.5 6.3"/></svg></a><a class="icon-button cart-button" href="cart.html" aria-label="Giỏ hàng" title="Giỏ hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span class="header-cart-count" data-header-cart-count hidden>0</span></a></div>
+  </header>
+  <main>
+    <section class="inner-hero">
+      <p class="eyebrow">TÌM THIẾT KẾ DÀNH CHO BẠN</p>
+      <h1>Trang sức YM</h1>
+      <p>Những điểm chạm tinh tế cho mỗi ngày và mọi dịp đặc biệt.</p>
+    </section>
+    <section class="shop-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">BỘ SƯU TẬP</p>
+          <h2>Khám phá thiết kế</h2>
+        </div>
+      </div>
+      <div class="category-tabs product-family-tabs"><button class="category-tab active" data-family="all">Tất cả sản
+          phẩm</button><button class="category-tab" data-family="moissanite">Trang sức Moissanite</button><button
+          class="category-tab" data-family="silver">Trang sức bạc xi kim</button></div>
+      <div id="catalog-family-label" class="catalog-family-label" hidden></div>
+      <div class="silver-categories" id="silver-categories" hidden><button data-kind="necklace">Dây chuyền
+          bạc</button><button data-kind="bracelet">Lắc tay bạc</button><button data-kind="ring">Nhẫn bạc</button><button
+          data-kind="mens-ring">Nhẫn nam bạc</button><button data-kind="earring">Bông tai bạc / Khuyên tai
+          bạc</button><button data-kind="wristlet">Vòng tay
+          bạc</button><button data-kind="pendant">Mặt dây chuyền bạc</button><button data-kind="anklet">Lắc
+          chân</button></div>
+      <div class="catalog-filter-bar" aria-label="Lọc và sắp xếp sản phẩm">
+        <label class="catalog-search"><span class="sr-only">Tìm theo tên sản phẩm</span><input id="catalog-search"
+            type="search" placeholder="Tìm sản phẩm" autocomplete="off"><span aria-hidden="true">⌕</span></label>
+        <label class="catalog-filter-control"><span>Khoảng giá</span><select id="catalog-price-filter">
+            <option value="all">Tất cả mức giá</option>
+            <option value="under-500">Dưới 500.000₫</option>
+            <option value="500-1000">500.000₫ – 1.000.000₫</option>
+            <option value="1000-2000">1.000.000₫ – 2.000.000₫</option>
+            <option value="over-2000">Trên 2.000.000₫</option>
+          </select></label>
+        <label class="catalog-filter-control"><span>Sắp xếp</span><select id="catalog-sort">
+            <option value="featured">Nổi bật</option>
+            <option value="price-asc">Giá thấp đến cao</option>
+            <option value="price-desc">Giá cao đến thấp</option>
+            <option value="name">Tên A–Z</option>
+          </select></label>
+        <button class="catalog-reset" id="catalog-reset" type="button">Xóa bộ lọc</button>
+      </div>
+      <p class="catalog-api-status" id="catalog-api-status" role="status" hidden></p>
+      <p class="catalog-result-count" id="catalog-result-count" aria-live="polite"></p>
+      <div class="product-grid" id="catalog"></div>
+    </section>
+  </main>
+  <div class="product-lightbox" aria-hidden="true"><button class="lightbox-close" type="button"
+      aria-label="Đóng ảnh">×</button>
+    <figure><img src="" alt="">
+      <figcaption></figcaption>
+    </figure>
+  </div>
+  <footer class="site-footer">
+    <div class="footer-main">
+      <section class="footer-about"><a class="brand footer-brand-light" href="index.html"><span
+            class="brand-mark">YM</span><span class="brand-name">JEWELRY</span></a>
+        <p class="footer-tagline">Vẻ đẹp lưu dấu.</p>
+        <p class="footer-description">Trang sức bạc xi kim được hoàn thiện với sự chăm chút trong từng chi tiết.</p>
+        <div class="footer-contact"><a href="https://maps.google.com/?q=399%2F35+Nguyen+Dinh+Chieu+Ho+Chi+Minh"
+            target="_blank" rel="noreferrer">399/35 Nguyễn Đình Chiểu, Phường Bàn Cờ, TP. Hồ Chí Minh</a><a
+            href="tel:0814739441">0814 739 441</a><a href="mailto:ymjewelry88@gmail.com">ymjewelry88@gmail.com</a></div>
+        <div class="footer-social"><a href="https://www.facebook.com/share/1BBur4icVd/?mibextid=wwXIfr" target="_blank"
+            rel="noreferrer" aria-label="Facebook">f</a><a href="https://www.instagram.com/ymjewelry88/" target="_blank"
+            rel="noreferrer" aria-label="Instagram">◎</a><a href="https://www.tiktok.com/@ymjsilverjewelry88"
+            target="_blank" rel="noreferrer" aria-label="TikTok">♪</a></div>
+      </section>
+      <section class="footer-column">
+        <h3>Hỗ trợ khách hàng</h3><a href="ring-size-guide.html">Hướng dẫn đo size nhẫn</a><a href="order-lookup.html">Tra cứu đơn hàng</a><a href="contact.html">Liên
+          hệ tư vấn</a><a href="services.html">Dịch vụ tại YM</a>
+      </section>
+      <section class="footer-column">
+        <h3>Khám phá YM</h3><a href="products.html">Tất cả sản phẩm</a><a href="products.html#moissanite">Trang sức
+          Moissanite</a><a href="products.html#bac-xi-kim">Trang sức bạc xi kim</a><a href="story.html">Câu chuyện
+          YM</a><a href="promotions.html">Khuyến mãi</a>
+      </section>
+      <section class="footer-column">
+        <h3>Chính sách</h3><a href="policies.html#warranty">Bảo hành, đổi trả & hoàn tiền</a><a
+          href="policies.html#inspection">Chính sách kiểm hàng</a><a href="policies.html#delivery">Chính sách giao
+          hàng</a><a href="policies.html#privacy">Chính sách bảo mật</a><a href="policies.html#payment">Chính sách thanh
+          toán</a><a href="policies.html#terms">Chính sách & điều khoản</a>
+      </section>
+    </div>
+    <div class="footer-bottom"><small>© 2026 YM Jewelry. All rights reserved.</small></div>
+  </footer>
+  <script src="frontend-config.js"></script><script src="/src/features/cart/cart-api.js"></script><script src="/src/features/catalog/catalog.js"></script>
+  <script src="/src/shared/product-viewer.js"></script>
+<script src="/src/shared/wishlist.js"></script>
+  <script src="/src/shared/site-navigation.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,5 @@
+ALTER TABLE orders
+  MODIFY payment_method ENUM('COD', 'BANK_TRANSFER', 'CASH') NOT NULL;
+
+ALTER TABLE payments
+  MODIFY method ENUM('COD', 'BANK_TRANSFER', 'CASH') NOT NULL;

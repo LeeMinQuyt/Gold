@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Giỏ hàng — YM Jewelry</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles/styles.css">
+</head>
+
+<body>
+  <div class="announcement">YM JEWELRY · GIỎ HÀNG CỦA BẠN</div>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">YM</span><span class="brand-name">JEWELRY</span></a>
+  </header>
+  <main class="cart-page">
+    <p class="eyebrow" id="cart-step-label">BƯỚC 1 · KIỂM TRA SẢN PHẨM</p>
+    <h1 id="cart-page-title">Giỏ hàng</h1>
+    <div class="cart-page-layout">
+      <section class="cart-page-items" id="cart-page-items" aria-label="Sản phẩm trong giỏ"></section>
+      <aside class="cart-page-summary" id="cart-page-summary">
+        <p class="eyebrow">TÓM TẮT ĐƠN HÀNG</p>
+        <div class="cart-page-summary-row"><span>Số lượng sản phẩm</span><strong id="cart-page-count">0</strong></div>
+        <div class="cart-page-summary-row cart-page-total"><span>Tạm tính</span><strong id="cart-page-total">0₫</strong>
+        </div>
+        <p class="cart-page-shipping">Phí giao hàng sẽ được xác nhận theo địa chỉ nhận hàng.</p>
+        <a class="button button-dark" id="cart-page-checkout" href="checkout.html">Tiếp tục đến thanh toán
+          <span>↗</span></a>
+        <a class="cart-page-continue" href="products.html">← Tiếp tục xem sản phẩm</a>
+      </aside>
+    </div>
+    <div class="cart-page-empty" id="cart-page-empty" hidden>
+      <span aria-hidden="true">♡</span>
+      <h2>Giỏ hàng đang trống</h2>
+      <p>Hãy khám phá bộ sưu tập và chọn món trang sức bạn yêu thích.</p>
+      <a class="button button-dark" href="products.html">Khám phá sản phẩm <span>↗</span></a>
+    </div>
+    <p class="cart-page-message" id="cart-page-message" role="alert" hidden></p>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-bottom"><small>© 2026 YM Jewelry. All rights reserved.</small><a href="order-lookup.html">Tra cứu đơn hàng</a></div>
+  </footer>
+  <script src="frontend-config.js"></script><script src="/src/features/cart/cart-api.js"></script><script src="/src/features/cart/cart.js"></script>
+<script src="/src/shared/site-navigation.js"></script>
+</body>
+
+</html>

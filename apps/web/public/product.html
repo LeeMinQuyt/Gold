@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Chi tiết sản phẩm — YM Jewelry</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles/styles.css">
+</head>
+<body>
+  <div class="announcement">YM JEWELRY · VẺ ĐẸP LƯU DẤU</div>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="YM Jewelry, về trang chủ"><span class="brand-mark">YM</span><span class="brand-name">JEWELRY</span></a>
+    <nav class="main-nav">
+      <a href="products.html">Sản phẩm</a><a href="story.html">Câu chuyện YM</a><a href="services.html">Dịch vụ</a>
+      <a href="ring-size-guide.html">Hướng dẫn đo size nhẫn</a><a href="policies.html">Chính sách</a>
+      <a href="promotions.html">Khuyến mãi</a><a href="contact.html">Liên hệ</a>
+    </nav>
+    <div class="header-actions">
+      <a class="icon-button account-button" href="customer-account.html" aria-label="Tài khoản" title="Tài khoản"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.5-4.2 3-6.3 7.5-6.3s7 2.1 7.5 6.3"/></svg></a>
+      <a class="icon-button cart-button" href="cart.html" aria-label="Giỏ hàng" title="Giỏ hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span class="header-cart-count" data-header-cart-count hidden>0</span></a>
+    </div>
+  </header>
+
+  <main class="product-detail-page">
+    <a class="product-back-link" href="products.html">← Tất cả sản phẩm</a>
+    <p id="product-message" class="auth-message" role="status" hidden></p>
+    <div id="product-detail" class="product-detail-layout" hidden>
+      <div class="product-gallery">
+        <button type="button" id="product-image-button" class="product-detail-image" aria-label="Phóng to ảnh sản phẩm"><img id="product-main-image" alt=""></button>
+        <div id="product-thumbnails" class="product-thumbnails" aria-label="Ảnh sản phẩm"></div>
+      </div>
+      <div class="product-detail-copy">
+        <p class="product-detail-kicker" id="product-categories"></p>
+        <h1 id="product-name"></h1>
+        <p id="product-price" class="product-detail-price"></p>
+        <p class="product-summary-material" id="product-material"></p>
+        <div class="product-purchase-divider"></div>
+        <label for="product-variant">Phiên bản / kích cỡ</label>
+        <select id="product-variant"></select>
+        <p id="product-size-note" class="product-size-note"></p>
+        <p id="product-stock" class="product-stock-note"></p>
+        <div class="product-detail-actions">
+          <button id="product-add" class="button button-dark" type="button">Thêm vào giỏ hàng</button>
+          <button id="product-favorite" class="product-favorite" type="button" aria-label="Lưu yêu thích" aria-pressed="false" data-favorite="">♡</button>
+        </div>
+        <p class="product-purchase-help"><a href="ring-size-guide.html">Hướng dẫn đo size nhẫn</a><a href="policies.html#warranty">Bảo hành và đổi trả</a></p>
+        <p class="product-sku-line">Mã sản phẩm: <span id="product-sku"></span></p>
+      </div>
+    </div>
+
+    <div id="product-information" class="product-information" hidden>
+      <section class="product-description-panel" aria-labelledby="product-description-title">
+        <h2 id="product-description-title">Về sản phẩm</h2>
+        <p id="product-description"></p>
+      </section>
+      <section class="product-facts-panel" aria-labelledby="product-facts-title">
+        <h2 id="product-facts-title">Thông tin sản phẩm</h2>
+        <dl id="product-facts-list"></dl>
+        <p id="product-facts-note" class="product-facts-note" hidden>YM đang cập nhật thêm thông số cho sản phẩm này. Nếu cần số đo chính xác, vui lòng liên hệ cửa hàng trước khi đặt.</p>
+      </section>
+    </div>
+
+    <section id="product-care" class="product-care" aria-labelledby="product-care-title" hidden>
+      <div><h2 id="product-care-title">Sử dụng & bảo quản</h2><p>Một vài thói quen nhỏ giúp trang sức luôn sáng đẹp.</p></div>
+      <ul>
+        <li>Tránh để trang sức tiếp xúc trực tiếp với nước hoa, mỹ phẩm và chất tẩy rửa.</li>
+        <li>Tháo trang sức trước khi tắm, bơi hoặc vận động mạnh.</li>
+        <li>Cất trong hộp hoặc túi kín khi không sử dụng.</li>
+      </ul>
+    </section>
+
+    <section id="product-responsibility" class="product-responsibility" aria-labelledby="product-responsibility-title" hidden>
+      <h2 id="product-responsibility-title">Thông tin đơn vị chịu trách nhiệm</h2>
+      <div>
+        <p><strong>CÔNG TY TNHH YM JEWELRY</strong><br>399/35 Nguyễn Đình Chiểu, Phường Bàn Cờ, Thành phố Hồ Chí Minh</p>
+        <a href="tel:0814739441">Hotline 0814 739 441</a>
+      </div>
+    </section>
+
+    <div class="product-lightbox" aria-hidden="true"><button class="lightbox-close" type="button" aria-label="Đóng ảnh">×</button><figure><img src="" alt=""><figcaption></figcaption></figure></div>
+  </main>
+  <footer class="site-footer"><div class="footer-bottom"><small>© 2026 YM Jewelry</small><a href="order-lookup.html">Tra cứu đơn hàng</a><a href="contact.html">Liên hệ YM</a></div></footer>
+  <script src="frontend-config.js"></script>
+  <script src="/src/features/cart/cart-api.js"></script>
+  <script src="/src/features/catalog/product-detail.js"></script>
+  <script src="/src/shared/wishlist.js"></script>
+  <script src="/src/shared/product-viewer.js"></script>
+  <script src="/src/shared/site-navigation.js"></script>
+</body>
+</html>

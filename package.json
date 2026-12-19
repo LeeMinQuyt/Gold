@@ -1,0 +1,11 @@
+{
+  "name": "ymjewelry",
+  "private": true,
+  "scripts": {
+    "dev": "node apps/web/preview-server.js",
+    "start": "node apps/web/preview-server.js",
+    "admin:dev": "node apps/admin/preview-server.js",
+    "docker:up": "docker compose -p gold-fe --env-file .env -f infra/docker-compose.yml up --build -d",
+    "docker:ps": "docker compose -p gold-fe --env-file .env -f infra/docker-compose.yml ps"
+  }
+}

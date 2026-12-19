@@ -1,0 +1,1 @@
+async page => page.evaluate(async () => {try{const r=await fetch(window.YM_API_BASE_URL+'/auth/session',{credentials:'include'});return {origin:location.origin,api:window.YM_API_BASE_URL,status:r.status,data:await r.text()}}catch(e){return {origin:location.origin,api:window.YM_API_BASE_URL,error:e.message}}})

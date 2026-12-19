@@ -1,0 +1,33 @@
+{
+  "name": "ymjewelry-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "YM Jewelry REST API",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "db:migrate": "node src/migrate.js",
+    "db:seed": "node src/seed.js",
+    "db:seed-admin-test": "node src/seed-admin-test-data.js",
+    "db:clean-test-data": "node src/shared/cleanup-test-data.js",
+    "test:checkout": "node tests/test-checkout-concurrency.js",
+    "test:admin-products": "node tests/test-admin-products.js",
+    "test:order-lifecycle": "node tests/test-order-lifecycle.js",
+    "test:admin-data": "node tests/test-admin-data.js",
+    "admin:create": "node src/shared/create-admin.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.1",
+    "helmet": "^8.1.0",
+    "mysql2": "^3.14.3",
+    "nodemailer": "^7.0.3",
+    "qrcode": "^1.5.4"
+  }
+}
