@@ -44,6 +44,25 @@ async function run() {
   check(login.status === 200 && login.cookie, 'Admin login failed');
   const adminCookie = login.cookie;
 
+  const cancelCandidate = await fixture('CANCEL', 'CONFIRMED');
+  const cancelBody = JSON.stringify({ reason: 'Khách yêu cầu hủy đơn', confirmed: true });
+  let cancelled = await api('/api/admin/orders/' + cancelCandidate.id + '/cancel', { method: 'POST', body: JSON.stringify({ reason: 'Khách yêu cầu hủy đơn' }) }, adminCookie);
+  check(cancelled.status === 400, 'Cancellation must require explicit confirmation');
+  const attempts = await Promise.all([1,2].map(() => api('/api/admin/orders/' + cancelCandidate.id + '/cancel', { method: 'POST', body: cancelBody }, adminCookie)));
+  check(attempts.map(x => x.status).sort().join(',') === '200,409', 'Concurrent cancellation must succeed exactly once');
+  const [[cancelHistory]] = await pool.execute("SELECT COUNT(*) AS n FROM order_status_history WHERE order_id = ? AND new_status = 'CANCELLED'", [cancelCandidate.id]);
+  check(Number(cancelHistory.n) === 1, 'Cancellation must create one history entry');
+  for (const state of ['SHIPPED', 'DELIVERED', 'COMPLETED']) {
+    const protectedOrder = await fixture('NO' + state, state);
+    const response = await api('/api/admin/orders/' + protectedOrder.id + '/cancel', { method: 'POST', body: cancelBody }, adminCookie);
+    check(response.status === 409, 'Cannot cancel ' + state);
+  }
+  const paidCandidate = await fixture('PAIDCANCEL', 'CONFIRMED');
+  await pool.execute("UPDATE orders SET payment_status = 'PAID' WHERE id = ?", [paidCandidate.id]);
+  cancelled = await api('/api/admin/orders/' + paidCandidate.id + '/cancel', { method: 'POST', body: cancelBody }, adminCookie);
+  check(cancelled.status === 409, 'Paid order needs refund handling');
+  console.log('PASS admin cancellation confirmation, concurrency and protected states');
+
   const web = await fixture('A');
   let result = await api(`/api/admin/orders/${web.id}/ship`, { method: 'POST' }, adminCookie);
   check(result.status === 409, 'Cannot ship before confirmation');
@@ -86,19 +105,39 @@ async function run() {
   const [[variant]] = await pool.execute("SELECT v.id FROM product_variants v JOIN products p ON p.id = v.product_id WHERE p.status = 'ACTIVE' AND v.status = 'ACTIVE' AND v.stock_quantity - v.reserved_quantity > 0 LIMIT 1");
   check(variant, 'No product stock for POS test');
   storeVariantId = variant.id;
+  for (const reserved of [false, true]) {
+    const stockOrder = await fixture(reserved ? 'CANCELHOLD' : 'CANCELSTOCK', 'CONFIRMED', reserved ? 'BANK_TRANSFER' : 'COD');
+    const [[before]] = await pool.execute('SELECT stock_quantity AS stock, reserved_quantity AS held FROM product_variants WHERE id = ?', [variant.id]);
+    await pool.execute('UPDATE order_items SET variant_id = ? WHERE order_id = ?', [variant.id, stockOrder.id]);
+    await pool.execute('UPDATE orders SET inventory_reserved = ?, inventory_deducted = ? WHERE id = ?', [reserved, !reserved, stockOrder.id]);
+    if (reserved) {
+      await pool.execute('UPDATE product_variants SET reserved_quantity = reserved_quantity + 1 WHERE id = ?', [variant.id]);
+      storeBankReserved = true;
+    } else {
+      await pool.execute('UPDATE product_variants SET stock_quantity = stock_quantity - 1 WHERE id = ?', [variant.id]);
+      storeStockDebited = true;
+    }
+    const response = await api('/api/admin/orders/' + stockOrder.id + '/cancel', { method: 'POST', body: cancelBody }, adminCookie);
+    check(response.status === 200, 'Stock cancellation failed');
+    if (reserved) storeBankReserved = false; else storeStockDebited = false;
+    const [[after]] = await pool.execute('SELECT stock_quantity AS stock, reserved_quantity AS held FROM product_variants WHERE id = ?', [variant.id]);
+    check(Number(after.stock) === Number(before.stock) && Number(after.held) === Number(before.held), 'Cancellation must restore stock and reservations exactly');
+  }
+  console.log('PASS cancelled COD stock restoration and bank reservation release');
   result = await api('/api/admin/orders/store', { method: 'POST', body: JSON.stringify({ recipientName: 'Khách tại quầy', paymentMethod: 'CASH', items: [{ variantId: Number(variant.id), quantity: 1 }] }) }, adminCookie);
   check(result.status === 201, 'Store order creation failed: ' + JSON.stringify(result.body));
   const storeId = result.body.order.id;
+  const storeCode = result.body.order.orderCode;
   orderIds.push(storeId);
   storeStockDebited = true;
   result = await api(`/api/admin/orders/${storeId}/confirm`, { method: 'POST' }, adminCookie);
   check(result.status === 200, 'Store confirm failed');
   result = await api(`/api/admin/orders/${storeId}/complete-store`, { method: 'POST' }, adminCookie);
   check(result.status === 409, 'Unpaid cash order must not complete');
-  result = await api(`/api/admin/orders/${storeId}/cash-paid`, { method: 'POST' }, adminCookie);
-  check(result.status === 200 && result.body.order.paymentStatus === 'PAID', 'Cash payment confirmation failed');
-  result = await api(`/api/admin/orders/${storeId}/complete-store`, { method: 'POST' }, adminCookie);
-  check(result.status === 200 && result.body.order.status === 'COMPLETED', 'Store order completion failed');
+  result = await api(`/api/admin/orders/${storeId}/cash-paid`, { method: 'POST', body: JSON.stringify({orderCode:'WRONG'}) }, adminCookie);
+  check(result.status === 400, 'Incorrect order code must be rejected');
+  result = await api(`/api/admin/orders/${storeId}/cash-paid`, { method: 'POST', body: JSON.stringify({orderCode:storeCode}) }, adminCookie);
+  check(result.status === 200 && result.body.order.paymentStatus === 'PAID' && result.body.order.status === 'COMPLETED', 'Cash payment and completion failed');
   console.log('PASS store cash order');
 
   result = await api('/api/admin/orders/store', { method: 'POST', body: JSON.stringify({ recipientName: 'Khách chuyển khoản', paymentMethod: 'BANK_TRANSFER', items: [{ variantId: Number(variant.id), quantity: 1 }] }) }, adminCookie);

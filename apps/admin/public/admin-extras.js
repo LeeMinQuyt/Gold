@@ -4,6 +4,8 @@
   const money = (value) => Number(value || 0).toLocaleString('vi-VN') + ' ₫';
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const products = [];
+  let productListPage = 1;
+  const productPageSize = 10;
   const categoryList = [];
   const detailCache = new Map();
   let admin = null;
@@ -24,7 +26,8 @@
     return {id:Number(p.id),variantId:Number(p.variantId),sku:p.sku,name:p.name,slug:p.slug,categoryId:Number(p.categoryId),category:categoryName(p.categoryId),price:Number(p.price),stock:Number(p.stockQuantity),held:Number(p.reservedQuantity),status:statusFromApi(p.status),material:p.material||'',plating:specs['Lớp xi']||'',stone:specs['Loại đá']||'',color:specs['Màu sắc']||'',sizes:specs['Kích cỡ']||'',description:p.description||'',images:p.images?.map(i=>i.url).join('\n')||p.image||'',icon:'◇'};
   }
   async function loadProducts(){
-    const [list,categories]=await Promise.all([api('/products'),fetch('/api/categories').then(r=>r.json())]);
+    const [list,categories]=await Promise.all([api('/products?limit=200'),fetch('/api/categories').then(r=>r.json())]);
+    for(let page=2;page<=list.totalPages;page++){const next=await api('/products?limit=200&page='+page);list.items.push(...next.items);}
     categoryList.splice(0,categoryList.length,...(categories.items||[]));
     products.splice(0,products.length,...list.items.map(mapProduct));
     catalogError='';
@@ -73,7 +76,10 @@
   const image = (p,large=false) => p.images?.trim() ? `<img src="${esc(p.images.split('\n')[0].trim())}" alt="Ảnh sản phẩm ${esc(p.name)}" class="${large?'item-image large':'item-image'}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="item-image-fallback" style="display:none">${esc(p.icon||'◇')}</span>` : `<span class="item-image-fallback ${large?'large':''}">${esc(p.icon||'◇')}</span>`;
   function productsPage(){
     const categoryOptions=['all',...new Set(products.map(p=>p.category))];
-    const visible=products.filter(p=>(ui.productCategory==='all'||p.category===ui.productCategory)&&(ui.productStatus==='all'||p.status===ui.productStatus)&&`${p.name} ${p.sku} ${p.category}`.toLowerCase().includes(ui.productQuery.toLowerCase()));
+    const filtered=products.filter(p=>(ui.productCategory==='all'||p.category===ui.productCategory)&&(ui.productStatus==='all'||p.status===ui.productStatus)&&`${p.name} ${p.sku} ${p.category}`.toLowerCase().includes(ui.productQuery.toLowerCase()));
+    const pages=Math.max(1,Math.ceil(filtered.length/productPageSize));
+    productListPage=Math.min(productListPage,pages);
+    const visible=filtered.slice((productListPage-1)*productPageSize,productListPage*productPageSize);
     const rows=visible.map(p=>`<tr><td><div class="table-product">${image(p)}<div><button class="link-btn" data-xaction="open-product" data-sku="${esc(p.sku)}">${esc(p.name)}</button><small>${esc(p.sku)}</small></div></div></td><td>${esc(p.category)}</td><td>${money(p.price)}</td><td>${p.stock-p.held} / ${p.stock}</td><td>${productStatus(p)}</td><td><button class="btn btn-sm" data-xaction="edit-product" data-sku="${esc(p.sku)}">Sửa</button></td></tr>`).join('');
     return head('Danh mục sản phẩm','Quản lý sản phẩm','Sản phẩm lưu tại MySQL và xuất hiện trên website khi ở trạng thái Đang bán.',ui.currentRole==='STAFF'?'':`<button class="btn btn-primary" data-xaction="new-product">＋ Thêm sản phẩm</button>`)+`${catalogError?`<div class="demo-banner">${esc(catalogError)} <button class="link-btn" data-xaction="reload-products">Thử lại</button></div>`:''}<section class="panel"><div class="toolbar"><input class="search" id="products-search" aria-label="Tìm sản phẩm" placeholder="Tìm tên hoặc SKU" value="${esc(ui.productQuery)}"><select class="select" id="products-category" aria-label="Lọc danh mục">${categoryOptions.map(c=>`<option value="${esc(c)}" ${ui.productCategory===c?'selected':''}>${c==='all'?'Tất cả danh mục':esc(c)}</option>`).join('')}</select><select class="select" id="products-status" aria-label="Lọc trạng thái"><option value="all">Mọi trạng thái</option><option value="published" ${ui.productStatus==='published'?'selected':''}>Đang bán</option><option value="hidden" ${ui.productStatus==='hidden'?'selected':''}>Đã ẩn</option><option value="draft" ${ui.productStatus==='draft'?'selected':''}>Bản nháp</option></select><span class="table-meta">${visible.length} sản phẩm</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Sản phẩm</th><th>Danh mục</th><th>Giá bán</th><th>Khả dụng / tổng</th><th>Trạng thái</th><th></th></tr></thead><tbody>${rows}</tbody></table>${visible.length?'':'<div class="empty-state">Không có sản phẩm phù hợp bộ lọc.</div>'}</div></section>`;
   }
@@ -150,7 +156,13 @@
     const c=ui.confirm;if(!c)return '';
     return `<div class="modal-backdrop" data-xaction="cancel-confirm"><div class="modal" role="dialog" aria-modal="true" aria-label="Xác nhận lưu trữ sản phẩm"><div class="modal-head"><div><div class="eyebrow">Xác nhận lưu trữ</div><h2>Lưu trữ ${esc(c.name)}?</h2></div><button data-xaction="cancel-confirm" aria-label="Đóng">×</button></div><p class="muted" style="margin-top:18px">Sản phẩm sẽ không còn hiện trên website. Dữ liệu được giữ lại để bảo toàn giỏ hàng và lịch sử đơn. Bạn có thể đưa sản phẩm lên bán lại sau.</p><div class="flow-actions"><button class="btn" data-xaction="cancel-confirm">Giữ sản phẩm</button><button class="btn danger" data-xaction="confirm-delete-product" data-sku="${esc(c.sku)}">Lưu trữ sản phẩm</button></div></div></div>`;
   }
-  const renderPage=(route)=>({products:productsPage,product:liveProductPage,'product-form':liveProductForm,inventory:inventoryPage,promotions:promotionsPage,'promotion-form':promotionForm,customers:customersPage,staff:staffPage,login:loginPage}[route]||productsPage)();
+  function paginatedProducts(){
+    const count=products.filter(p=>(ui.productCategory==='all'||p.category===ui.productCategory)&&(ui.productStatus==='all'||p.status===ui.productStatus)&&`${p.name} ${p.sku} ${p.category}`.toLowerCase().includes(ui.productQuery.toLowerCase())).length;
+    const pages=Math.max(1,Math.ceil(count/productPageSize));
+    const content=productsPage().replace(/<span class="table-meta">\d+ sản phẩm<\/span>/,'');
+    return content+(pages>1?`<nav class="number-pagination" aria-label="Phân trang sản phẩm">${window.YMPageButtons(productListPage,pages,'data-product-page')}</nav>`:'');
+  }
+  const renderPage=(route)=>({products:paginatedProducts,product:liveProductPage,'product-form':liveProductForm,inventory:inventoryPage,promotions:promotionsPage,'promotion-form':promotionForm,customers:customersPage,staff:staffPage,login:loginPage}[route]||paginatedProducts)();
   const update=()=>window.YMAdminRender?.();
   async function saveRemote(p,existing){
     const result=await api(existing?`/products/${existing.id}`:'/products',{method:existing?'PUT':'POST',body:JSON.stringify(bodyFromProduct(p))});
@@ -164,6 +176,8 @@
   }
   const reportError=(error)=>notify(error.message||'Không lưu được thay đổi. Vui lòng thử lại.');
   document.addEventListener('click',(event)=>{
+    const pageButton=event.target.closest('[data-product-page]');
+    if(pageButton){productListPage=Number(pageButton.dataset.productPage);return update();}
     const t=event.target.closest('[data-xaction]');if(!t)return;
     const a=t.dataset.xaction;
     if(t.classList.contains('modal-backdrop') && event.target!==t)return;
@@ -198,12 +212,14 @@
     if(target.id==='f-slug'){target.dataset.auto='false';return;}
     const lookup={'products-search':'productQuery','inventory-search':'inventoryQuery','promo-search':'promoQuery','customer-search':'customerQuery'};
     if(!lookup[target.id])return;
+    if(target.id==='products-search')productListPage=1;
     ui[lookup[target.id]]=target.value;
     const pos=target.selectionStart;
     update();
     const field=$('#'+target.id);if(field){field.focus();field.setSelectionRange(pos,pos);}
   });
   document.addEventListener('change',(event)=>{
+    if(['products-category','products-status'].includes(event.target.id))productListPage=1;
     if(event.target.id==='products-category'){ui.productCategory=event.target.value;update();}
     if(event.target.id==='products-status'){ui.productStatus=event.target.value;update();}
   });

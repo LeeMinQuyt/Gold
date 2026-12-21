@@ -122,14 +122,18 @@ module.exports = function registerAdminRoutes({ app, pool, bcrypt, rateLimit, fa
     let where = 'WHERE 1=1';
     if (search) { where += ' AND (p.name LIKE ? OR v.sku LIKE ?)'; params.push(`%${search}%`, `%${search}%`); }
     if (status) { where += ' AND p.status = ?'; params.push(status); }
+    const page = Math.max(1, Math.min(1000000, Number.parseInt(req.query.page, 10) || 1));
+    const limit = Math.max(1, Math.min(200, Number.parseInt(req.query.limit, 10) || 200));
+    const [counts] = await pool.execute(`SELECT COUNT(*) AS total FROM products p JOIN product_variants v ON v.product_id = p.id AND v.is_default = TRUE ${where}`, params);
     const [rows] = await pool.execute(
       `SELECT p.id, p.name, p.slug, p.material, p.status, p.created_at AS createdAt,
         v.id AS variantId, v.sku, v.price, v.stock_quantity AS stockQuantity, v.reserved_quantity AS reservedQuantity,
         (SELECT pcm.category_id FROM product_category_map pcm WHERE pcm.product_id = p.id LIMIT 1) AS categoryId,
         (SELECT pi.image_url FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.sort_order, pi.id LIMIT 1) AS image
        FROM products p JOIN product_variants v ON v.product_id = p.id AND v.is_default = TRUE
-       ${where} ORDER BY p.created_at DESC, p.id DESC LIMIT 200`, params);
-    res.json({ items: rows.map(row => ({ ...row, id: Number(row.id), variantId: Number(row.variantId), price: Number(row.price), stockQuantity: Number(row.stockQuantity), reservedQuantity: Number(row.reservedQuantity) })) });
+       ${where} ORDER BY p.created_at DESC, p.id DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}`, params);
+    const total = Number(counts[0].total);
+    res.json({ page, limit, total, totalPages: Math.ceil(total / limit), items: rows.map(row => ({ ...row, id: Number(row.id), variantId: Number(row.variantId), price: Number(row.price), stockQuantity: Number(row.stockQuantity), reservedQuantity: Number(row.reservedQuantity) })) });
   });
   app.get('/api/admin/products/:id', checkOrigin, requireAdmin, async (req, res) => {
     const id = positiveId(req.params.id);

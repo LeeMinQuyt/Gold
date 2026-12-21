@@ -1,9 +1,20 @@
 const QRCode = require('qrcode');
+const { cancelWebOrder } = require('../orders/admin-cancellation');
 
 module.exports = function registerAdminOrderRoutes({ app, pool, fail, checkOrigin, requireAdmin, createOrderCode, makeTransferContent, makeVietQrPayload }) {
   const requireOperator = (req, res, next) => ['OWNER', 'ADMIN', 'STAFF'].includes(req.admin.role) ? next() : fail(res, 403, 'ADMIN_FORBIDDEN', 'Không có quyền xử lý đơn hàng.');
   const validId = value => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : null;
   const money = value => Number(value || 0);
+  app.post('/api/admin/orders/:id/cancel', checkOrigin, requireAdmin, requireOperator, async (req, res) => {
+    const id = validId(req.params.id);
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+    if (!id || reason.length < 5 || reason.length > 500 || req.body?.confirmed !== true) {
+      return fail(res, 400, 'INVALID_CANCELLATION', 'Vui lòng xác nhận hủy và nhập lý do từ 5 đến 500 ký tự.');
+    }
+    const result = await cancelWebOrder(pool, { id, adminId: req.admin.id, reason });
+    if (result.error) return fail(res, result.error === 'ORDER_NOT_FOUND' ? 404 : 409, result.error, 'Chỉ hủy đơn website chưa giao và chưa ghi nhận thanh toán.');
+    res.json({ order: await readOrder(id) });
+  });
 
   async function readOrder(id) {
     const [[row]] = await pool.execute(
@@ -46,7 +57,7 @@ module.exports = function registerAdminOrderRoutes({ app, pool, fail, checkOrigi
        o.status, o.is_test AS isTest, o.payment_method AS paymentMethod, o.payment_status AS paymentStatus,
        o.recipient_name AS recipientName, o.total_amount AS total, o.created_at AS createdAt,
        (SELECT GROUP_CONCAT(product_name_snapshot SEPARATOR ', ') FROM order_items WHERE order_id = o.id) AS itemNames
-       FROM orders o ORDER BY o.created_at DESC, o.id DESC LIMIT 500`
+       FROM orders o ORDER BY o.created_at DESC, o.id DESC`
     );
     res.json({ items: rows.map(row => ({ ...row, id: Number(row.id), isTest: Boolean(row.isTest), total: money(row.total) })) });
   });
@@ -107,12 +118,16 @@ module.exports = function registerAdminOrderRoutes({ app, pool, fail, checkOrigi
     const connection = await pool.getConnection();
     try {
       await connection.beginTransaction();
-      const [[order]] = await connection.execute('SELECT id, source_channel AS sourceChannel, payment_method AS paymentMethod, payment_status AS paymentStatus, status FROM orders WHERE id = ? FOR UPDATE', [id]);
-      if (!order || order.sourceChannel !== 'STORE' || order.paymentMethod !== 'CASH' || order.paymentStatus !== 'UNPAID' || order.status === 'CANCELLED') {
+      const [[order]] = await connection.execute('SELECT id, order_code AS orderCode, source_channel AS sourceChannel, payment_method AS paymentMethod, payment_status AS paymentStatus, status FROM orders WHERE id = ? FOR UPDATE', [id]);
+      if (!order || order.sourceChannel !== 'STORE' || order.paymentMethod !== 'CASH' || order.paymentStatus !== 'UNPAID' || !['PENDING','CONFIRMED'].includes(order.status)) {
         await connection.rollback(); return fail(res, 409, 'CASH_PAYMENT_NOT_ALLOWED', 'Không thể xác nhận tiền mặt cho đơn này.');
       }
-      await connection.execute("UPDATE orders SET payment_status = 'PAID' WHERE id = ?", [id]);
+      if(typeof req.body?.orderCode !== 'string' || req.body.orderCode.trim().toUpperCase() !== order.orderCode.toUpperCase()) {
+        await connection.rollback(); return fail(res, 400, 'ORDER_CODE_MISMATCH', 'Mã đơn xác nhận không khớp.');
+      }
+      await connection.execute("UPDATE orders SET payment_status = 'PAID', status = 'COMPLETED', completed_at = UTC_TIMESTAMP(), completion_source = 'STAFF' WHERE id = ?", [id]);
       await connection.execute("UPDATE payments SET status = 'PAID', paid_at = UTC_TIMESTAMP() WHERE order_id = ? AND method = 'CASH'", [id]);
+      await connection.execute('INSERT INTO order_status_history (order_id, changed_by_admin_id, previous_status, new_status, note) VALUES (?, ?, ?, ?, ?)', [id, req.admin.id, order.status, 'COMPLETED', 'Nhân viên xác nhận đã nhận tiền mặt tại quầy']);
       await connection.commit();
       res.json({ order: await readOrder(id) });
     } catch (error) { await connection.rollback(); throw error; }

@@ -30,7 +30,7 @@ module.exports = function registerAdminDataRoutes({ app, pool, bcrypt, fail, che
        m.reason, m.stock_after AS stockAfter, a.full_name AS actorName, m.created_at AS createdAt
        FROM inventory_movements m JOIN product_variants v ON v.id = m.variant_id
        JOIN products p ON p.id = v.product_id LEFT JOIN admin_users a ON a.id = m.changed_by_admin_id
-       ORDER BY m.id DESC LIMIT 100`
+       ORDER BY m.id DESC`
     );
     res.json({ items });
   });
@@ -59,7 +59,7 @@ module.exports = function registerAdminDataRoutes({ app, pool, bcrypt, fail, che
       `SELECT id, code, name, description, discount_type AS discountType, discount_value AS discountValue,
        channel, minimum_order_amount AS minimumOrderAmount, starts_at AS startsAt, ends_at AS endsAt,
        usage_limit AS usageLimit, usage_count AS usageCount, is_active AS isActive
-       FROM promotions ORDER BY id DESC LIMIT 200`
+       FROM promotions ORDER BY id DESC`
     );
     res.json({ items: rows.map(r => ({ ...r, id: Number(r.id), discountValue: Number(r.discountValue), minimumOrderAmount: Number(r.minimumOrderAmount), isActive: Boolean(r.isActive) })) });
   });
@@ -115,7 +115,7 @@ module.exports = function registerAdminDataRoutes({ app, pool, bcrypt, fail, che
       `SELECT c.id, c.full_name AS fullName, c.email, c.phone, c.status,
        COUNT(o.id) AS orderCount,
        COALESCE(SUM(CASE WHEN o.status = 'COMPLETED' AND o.is_test = FALSE THEN o.total_amount ELSE 0 END), 0) AS completedValue
-       FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.id ORDER BY c.created_at DESC LIMIT 200`
+       FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.id ORDER BY c.created_at DESC`
     );
     res.json({ items: rows.map(r => ({ ...r, id: Number(r.id), orderCount: Number(r.orderCount), completedValue: Number(r.completedValue) })) });
   });
