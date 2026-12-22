@@ -51,6 +51,16 @@ async function run() {
   expect(result.body.product.sku === sku && result.body.product.images.length === 1, 'Dữ liệu tạo chưa đầy đủ.');
   console.log('PASS create');
 
+  const [[japaneseQueued]] = await pool.execute('SELECT source_hash AS sourceHash, status FROM product_japanese_content WHERE product_id = ?', [productId]);
+  expect(japaneseQueued?.status === 'PENDING', 'Sản phẩm đang bán phải được xếp hàng tạo nội dung tiếng Nhật.');
+  result = await call('/api/admin/japanese-products', {}, cookie);
+  expect(result.status === 200 && result.body.items.some(item => item.id === productId), 'Danh sách tiếng Nhật không hiển thị sản phẩm mới.');
+  result = await call(`/api/admin/japanese-products/${productId}`, { method: 'PUT', body: JSON.stringify({ titleJa: '銀のリング', descriptionJa: 'シルバー925のリングです。' }) }, cookie);
+  expect(result.status === 200, 'Không lưu được bản tiếng Nhật chỉnh tay.');
+  result = await call(`/api/admin/japanese-products/${productId}/regenerate`, { method: 'POST' }, cookie);
+  expect(result.status === 200, 'Không xếp lại được việc tạo nội dung tiếng Nhật.');
+  console.log('PASS Japanese content queue/list/edit/regenerate');
+
   result = await call(`/api/admin/products/${productId}`, {}, cookie);
   expect(result.status === 200 && result.body.product.specifications[0].value === 'Bạc 925', 'Chi tiết sản phẩm thất bại.');
   result = await call(`/api/admin/products?q=${encodeURIComponent(sku)}`, {}, cookie);
@@ -69,6 +79,8 @@ async function run() {
 
   result = await call(`/api/admin/products/${productId}`, { method: 'PUT', body: JSON.stringify({ ...payload, name: 'Nhẫn CRUD đã sửa', price: 780000, stockQuantity: 6, images: [] }) }, cookie);
   expect(result.status === 200 && result.body.product.price === 780000 && result.body.product.images.length === 0, 'Cập nhật sản phẩm thất bại.');
+  const [[japaneseUpdated]] = await pool.execute('SELECT source_hash AS sourceHash, status FROM product_japanese_content WHERE product_id = ?', [productId]);
+  expect(japaneseUpdated.sourceHash !== japaneseQueued.sourceHash && japaneseUpdated.status === 'PENDING', 'Sửa tên sản phẩm phải xếp việc dịch mới.');
   result = await call(`/api/admin/products/${productId}`, { method: 'PUT', body: JSON.stringify({ ...payload, sku: `${sku}-X` }) }, cookie);
   expect(result.status === 409, 'Đổi SKU phải bị từ chối.');
   await pool.execute('UPDATE product_variants SET reserved_quantity = 2 WHERE product_id = ?', [productId]);

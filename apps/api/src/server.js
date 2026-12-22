@@ -396,6 +396,9 @@ require("./modules/customers/customers.routes")(ctx);
 require("./modules/wishlist/wishlist.routes")(ctx);
 require("./modules/orders/guest-tracking.routes")(ctx);
 const adminAccess = require("./modules/admin/admin.routes")(ctx);
+const japaneseContent = require("./modules/admin/product-japanese");
+japaneseContent.registerJapaneseRoutes({ ...ctx, ...adminAccess });
+require("./integrations/tiktok/authorization.routes")({ ...ctx, ...adminAccess });
 const { completeDeliveredOrders } = require("./modules/orders/delivery-lifecycle");
 require("./modules/admin/admin-orders.routes")({ ...ctx, ...adminAccess });
 require("./modules/admin/admin-data.routes")({ ...ctx, ...adminAccess });
@@ -410,6 +413,7 @@ app.use((error, req, res, next) => {
 
 async function start() {
   await pool.query("SELECT 1");
+  japaneseContent.startJapaneseWorker(pool);
   app.listen(port, "0.0.0.0", () => console.log(`YM Jewelry API listening on port ${port}`));
   expirePendingBankTransfers().catch(error => console.error("Could not expire pending bank transfer orders:", error.message));
   completeDeliveredOrders(pool).catch(error => console.error("Could not complete delivered orders:", error.message));

@@ -1,4 +1,5 @@
 const crypto = require('node:crypto');
+const { queueJapanese } = require('./product-japanese');
 
 module.exports = function registerAdminRoutes({ app, pool, bcrypt, rateLimit, fail, readCookie, digest }) {
   const cookie = 'ym_admin_session';
@@ -156,6 +157,7 @@ module.exports = function registerAdminRoutes({ app, pool, bcrypt, rateLimit, fa
       await connection.execute('INSERT INTO product_category_map (product_id, category_id) VALUES (?, ?)', [id, data.categoryId]);
       for (const item of data.images) await connection.execute('INSERT INTO product_images (product_id, image_url, alt_text, sort_order, is_primary) VALUES (?, ?, ?, ?, ?)', [id, item.url, item.alt, item.sortOrder, item.isPrimary]);
       for (const item of data.specifications) await connection.execute('INSERT INTO product_specifications (product_id, label, value, sort_order) VALUES (?, ?, ?, ?)', [id, item.label, item.value, item.sortOrder]);
+      await queueJapanese(connection, id, data);
       await connection.commit();
       res.status(201).json({ product: await readProduct(id) });
     } catch (error) { await connection.rollback(); return databaseError(error, res); }
@@ -183,6 +185,7 @@ module.exports = function registerAdminRoutes({ app, pool, bcrypt, rateLimit, fa
       for (const item of data.images) await connection.execute('INSERT INTO product_images (product_id, image_url, alt_text, sort_order, is_primary) VALUES (?, ?, ?, ?, ?)', [id, item.url, item.alt, item.sortOrder, item.isPrimary]);
       await connection.execute('DELETE FROM product_specifications WHERE product_id = ?', [id]);
       for (const item of data.specifications) await connection.execute('INSERT INTO product_specifications (product_id, label, value, sort_order) VALUES (?, ?, ?, ?)', [id, item.label, item.value, item.sortOrder]);
+      await queueJapanese(connection, id, data);
       await connection.commit();
       res.json({ product: await readProduct(id) });
     } catch (error) { await connection.rollback(); return databaseError(error, res); }

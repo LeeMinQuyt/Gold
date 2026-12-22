@@ -12,6 +12,7 @@
     "db:clean-test-data": "node src/shared/cleanup-test-data.js",
     "test:checkout": "node tests/test-checkout-concurrency.js",
     "test:admin-products": "node tests/test-admin-products.js",
+    "test:japanese-ai-provider": "node tests/test-japanese-ai-provider.js",
     "test:order-lifecycle": "node tests/test-order-lifecycle.js",
     "test:admin-data": "node tests/test-admin-data.js",
     "admin:create": "node src/shared/create-admin.js"

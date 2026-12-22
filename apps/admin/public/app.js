@@ -8,7 +8,7 @@
   const orderFilterStatuses = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'COMPLETED', 'CANCELLED', 'REFUNDED'];
   const displayOrderStatus = status => status === 'PROCESSING' ? 'CONFIRMED' : status;
   const paymentText = { COD: 'COD', CASH: 'Tiền mặt', BANK_TRANSFER: 'Chuyển khoản' };
-  const state = { route: 'dashboard', dashboard: 'combined', channel: 'all', orderChannel: 'all', orderStatus: 'all', query: '', posQuery: '', cart: [], customerName: '', payment: 'CASH', orders: [], dashboardData: null, detail: null, detailId: sessionStorage.getItem('ym-admin-selected-order-id'), loading: false, error: '' };
+  const state = { route: 'dashboard', dashboard: 'combined', tiktok: null, channel: 'all', orderChannel: 'all', orderStatus: 'all', query: '', posQuery: '', cart: [], customerName: '', payment: 'CASH', orders: [], dashboardData: null, detail: null, detailId: sessionStorage.getItem('ym-admin-selected-order-id'), loading: false, error: '' };
   const products = window.YMAdminExtras.products;
   let toastTimer;
   const remindedOrders = new Set();
@@ -52,7 +52,14 @@
   function dashboard() {
     const heading = head('Tổng quan vận hành', 'Cửa hàng và Website', 'Số liệu đọc trực tiếp từ MySQL, gồm đơn được đánh dấu TEST. Giá trị thu không phải lợi nhuận sau phí và thuế.', `<button class="btn btn-primary" data-action="go-pos">＋ Bán tại quầy</button>`);
     const switcher = `<div class="context-row"><div class="segment"><button data-action="dashboard-combined" class="${state.dashboard === 'combined' ? 'active' : ''}">Cửa hàng + Website</button><button data-action="dashboard-tiktok" class="${state.dashboard === 'tiktok' ? 'active' : ''}">TikTok Shop</button></div></div>`;
-    if (state.dashboard === 'tiktok') return heading + switcher + `<div class="tiktok-empty"><div><div class="icon">♪</div><h2>TikTok Shop chưa kết nối</h2><p>Số liệu sẽ xuất hiện khi API TikTok Shop được kết nối.</p></div></div>`;
+    if (state.dashboard === 'tiktok') {
+      const connections = state.tiktok?.shops || [];
+      const shops = connections.filter(shop => shop.bindingId);
+      const content = shops.length
+        ? `<h2>Shop đã cấp quyền</h2><p>Chọn đúng shop trước khi đồng bộ sản phẩm. Sản phẩm đồng bộ sẽ có tồn kho website bằng 0 cho tới khi bạn kiểm tra và cập nhật.</p><div class="rank-list">${shops.map(shop => `<div class="rank-row"><strong>${esc(shop.shopName)}</strong><span>${esc(shop.region || '')} · ${esc(shop.status)} ${shop.selected ? '· Đang chọn' : ''}</span>${shop.bindingId ? `<button class="btn btn-sm" data-action="tiktok-select" data-id="${shop.bindingId}" ${shop.selected ? 'disabled' : ''}>Chọn shop</button>` : ''}</div>`).join('')}</div>${shops.some(shop => shop.selected) ? '<button class="btn btn-primary" data-action="tiktok-sync">Đồng bộ sản phẩm</button>' : ''}`
+        : `<div class="icon">♪</div><h2>${connections.length ? 'Chưa đọc được shop' : 'TikTok Shop chưa kết nối'}</h2><p>${state.tiktok?.configured === false ? 'Máy chủ cần cấu hình khóa ứng dụng trước khi cấp quyền.' : connections.length ? 'Tài khoản đã cấp quyền nhưng chưa lấy được danh sách shop. Hãy kiểm tra quyền Shop Authorized Information trên Partner Center.' : 'Đăng nhập bằng tài khoản Seller Center sở hữu shop và cấp quyền cho YM Jewelry.'}</p>`;
+      return heading + switcher + `<div class="tiktok-empty"><div>${content}<button class="btn btn-primary" data-action="tiktok-authorize" ${state.tiktok?.configured === false ? 'disabled' : ''}>${shops.length ? 'Kết nối lại shop' : 'Kết nối TikTok Shop'}</button></div></div>`;
+    }
     const groups = (state.dashboardData?.summary || []).filter(x => state.channel === 'all' || x.sourceChannel === state.channel);
     const count = groups.reduce((n, x) => n + x.orderCount, 0);
     const complete = groups.filter(x => x.status === 'COMPLETED').reduce((n, x) => n + x.orderCount, 0);
@@ -103,14 +110,14 @@
   function render() {
     const route = (location.hash || '#dashboard').slice(1);
     const extra = ['products', 'product', 'product-form', 'inventory', 'promotions', 'promotion-form', 'customers', 'staff', 'login'];
-    state.route = !window.YMAdminExtras.isAuthenticated() ? 'login' : route === 'login' ? 'dashboard' : ['dashboard', 'orders', 'order', 'pos', 'checkout', ...extra].includes(route) ? route : 'dashboard';
-    const titles = { dashboard: 'Tổng quan', orders: 'Đơn hàng', order: 'Chi tiết đơn', pos: 'Bán tại quầy', checkout: 'Thanh toán tại quầy', products: 'Sản phẩm', product: 'Chi tiết sản phẩm', 'product-form': 'Thông tin sản phẩm', inventory: 'Tồn kho', promotions: 'Khuyến mãi', 'promotion-form': 'Chương trình khuyến mãi', customers: 'Khách hàng', staff: 'Nhân viên & quyền', login: 'Đăng nhập' };
+    state.route = !window.YMAdminExtras.isAuthenticated() ? 'login' : route === 'login' ? 'dashboard' : ['dashboard', 'orders', 'order', 'pos', 'checkout', 'japanese-products', ...extra].includes(route) ? route : 'dashboard';
+    const titles = { dashboard: 'Tổng quan', orders: 'Đơn hàng', order: 'Chi tiết đơn', pos: 'Bán tại quầy', checkout: 'Thanh toán tại quầy', products: 'Sản phẩm', product: 'Chi tiết sản phẩm', 'product-form': 'Thông tin sản phẩm', 'japanese-products': 'Nội dung tiếng Nhật', inventory: 'Tồn kho', promotions: 'Khuyến mãi', 'promotion-form': 'Chương trình khuyến mãi', customers: 'Khách hàng', staff: 'Nhân viên & quyền', login: 'Đăng nhập' };
     $('#topbar-title').textContent = titles[state.route];
     $('#nav-order-count').textContent = state.orders.length;
     const parent = ({ checkout: 'pos', order: 'orders', product: 'products', 'product-form': 'products', 'promotion-form': 'promotions' })[state.route] || state.route;
     document.querySelectorAll('[data-route]').forEach(el => { el.classList.toggle('active', el.dataset.route === parent); el.hidden = el.dataset.route === 'login' ? window.YMAdminExtras.isAuthenticated() : !window.YMAdminExtras.canOpen(el.dataset.route); });
     $('#admin-logout').hidden = !window.YMAdminExtras.isAuthenticated();
-    $('#app').innerHTML = window.YMAdminExtras.canOpen(state.route) ? (extra.includes(state.route) ? window.YMAdminExtras.renderPage(state.route) : ({ dashboard, orders: ordersPage, order: orderPage, pos: posPage, checkout })[state.route]()) : head('Không có quyền', 'Không thể xem trang này', 'Vui lòng liên hệ chủ cửa hàng.');
+    $('#app').innerHTML = window.YMAdminExtras.canOpen(state.route) ? (state.route === 'japanese-products' ? window.YMJapaneseProducts.render() : extra.includes(state.route) ? window.YMAdminExtras.renderPage(state.route) : ({ dashboard, orders: ordersPage, order: orderPage, pos: posPage, checkout })[state.route]()) : head('Không có quyền', 'Không thể xem trang này', 'Vui lòng liên hệ chủ cửa hàng.');
     document.body.classList.toggle('login-mode', state.route === 'login');
     updateOrderReminder();
     $('#sidebar').classList.remove('open');
@@ -133,7 +140,24 @@
       if (action === 'go-pos') return location.hash = 'pos';
       if (action === 'go-orders') return location.hash = 'orders';
       if (action === 'detail') { state.detailId = el.dataset.id; sessionStorage.setItem('ym-admin-selected-order-id', state.detailId); location.hash = 'order'; await loadDetail(state.detailId); return; }
-      if (action.startsWith('dashboard-')) { state.dashboard = action.slice(10); return render(); }
+      if (action.startsWith('dashboard-')) { state.dashboard = action.slice(10); if (state.dashboard === 'tiktok') {
+        state.tiktok = await api('/integrations/tiktok/status');
+      } return render(); }
+      if (action === 'tiktok-authorize') {
+        const data = await api('/integrations/tiktok/authorize', { method: 'POST', body: '{}' });
+        window.location.assign(data.authorizationUrl);
+        return;
+      }
+      if (action === 'tiktok-select') {
+        await api(`/integrations/tiktok/shops/${el.dataset.id}/select`, { method: 'POST', body: '{}' });
+        state.tiktok = await api('/integrations/tiktok/status'); render(); toast('Đã chọn shop TikTok.'); return;
+      }
+      if (action === 'tiktok-sync') {
+        el.disabled = true;
+        const result = await api('/integrations/tiktok/products/sync', { method: 'POST', body: '{}' });
+        await window.YMAdminExtras.loadProducts(); render();
+        toast(`Đã đồng bộ ${result.imported} sản phẩm${result.hasMore ? ' (còn trang tiếp theo)' : ''}.`); return;
+      }
       if (action.startsWith('channel-')) { state.channel = action.slice(8); return render(); }
       if (action === 'add-product') { const p = products.find(p => p.sku === el.dataset.sku); if (!p) return; const line = state.cart.find(x => x.sku === p.sku); if ((line?.quantity || 0) >= p.stock - p.held) return toast('Không đủ tồn kho.'); if (line) line.quantity++; else state.cart.push({ variantId: p.variantId, sku: p.sku, name: p.name, price: p.price, quantity: 1 }); return render(); }
       if (action === 'qty-plus' || action === 'qty-minus') { const line = state.cart.find(x => x.sku === el.dataset.sku); if (!line) return; const p = products.find(p => p.sku === line.sku); if (action === 'qty-plus') { if (line.quantity >= p.stock - p.held) return toast('Không đủ tồn kho.'); line.quantity++; } else { line.quantity--; if (!line.quantity) state.cart = state.cart.filter(x => x !== line); } return render(); }
