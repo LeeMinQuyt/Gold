@@ -10,6 +10,7 @@
     "db:seed": "node src/seed.js",
     "db:seed-admin-test": "node src/seed-admin-test-data.js",
     "db:clean-test-data": "node src/shared/cleanup-test-data.js",
+    "db:prepare-public-test": "node src/shared/prepare-public-test.js --apply",
     "test:checkout": "node tests/test-checkout-concurrency.js",
     "test:admin-products": "node tests/test-admin-products.js",
     "test:japanese-ai-provider": "node tests/test-japanese-ai-provider.js",

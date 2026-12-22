@@ -1,5 +1,7 @@
 # YM Jewelry — hướng dẫn chạy
 
+Tài liệu gửi người tham gia thử nghiệm: [HUONG-DAN-TEST-HE-THONG-YM.md](HUONG-DAN-TEST-HE-THONG-YM.md). Mật khẩu tài khoản thử được gửi riêng, không lưu trong repository.
+
 Trạng thái bàn giao luồng khách hàng và phương án trang quản trị: [PHASE-1-ADMIN-PLAN.md](PHASE-1-ADMIN-PLAN.md).
 Thiết kế Admin đa kênh và định nghĩa báo cáo: [ADMIN-OMNICHANNEL-PLAN.md](ADMIN-OMNICHANNEL-PLAN.md).
 Quyết định hai Dashboard và thanh toán QR tại quầy: [ADMIN-TWO-DASHBOARDS-OFFLINE-QR.md](ADMIN-TWO-DASHBOARDS-OFFLINE-QR.md).

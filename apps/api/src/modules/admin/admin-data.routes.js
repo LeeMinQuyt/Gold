@@ -11,7 +11,7 @@ module.exports = function registerAdminDataRoutes({ app, pool, bcrypt, fail, che
     const [trend] = await pool.execute(
       `SELECT DATE(created_at) AS day, source_channel AS sourceChannel, is_test AS isTest,
        COUNT(*) AS orderCount, SUM(total_amount) AS total
-       FROM orders WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+       FROM orders WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY) AND status <> 'CANCELLED'
        GROUP BY DATE(created_at), source_channel, is_test ORDER BY day`
     );
     const [topProducts] = await pool.execute(
@@ -22,6 +22,70 @@ module.exports = function registerAdminDataRoutes({ app, pool, bcrypt, fail, che
     res.json({ summary: summary.map(r => ({ ...r, orderCount: Number(r.orderCount), total: Number(r.total), isTest: Boolean(r.isTest) })),
       trend: trend.map(r => ({ ...r, orderCount: Number(r.orderCount), total: Number(r.total), isTest: Boolean(r.isTest) })),
       topProducts: topProducts.map(r => ({ ...r, quantity: Number(r.quantity) })) });
+  });
+
+  // Operational sales report. A completed order is grouped by its completion
+  // time; an open order is grouped by its creation time. Both use Vietnam time.
+  app.get('/api/admin/revenue-report', checkOrigin, requireAdmin, async (req, res) => {
+    const period = req.query.period;
+    const date = req.query.date;
+    const channel = req.query.channel || 'all';
+    const includeTest = req.query.includeTest === 'true';
+    if (!['day', 'month'].includes(period) || !/^\d{4}-\d{2}-\d{2}$/.test(date || '') || !['all', 'WEB', 'STORE'].includes(channel)) {
+      return fail(res, 400, 'INVALID_REPORT_FILTER', 'Bộ lọc báo cáo không hợp lệ.');
+    }
+    const selected = new Date(`${date}T00:00:00.000Z`);
+    if (Number.isNaN(selected.getTime()) || selected.toISOString().slice(0, 10) !== date) {
+      return fail(res, 400, 'INVALID_REPORT_DATE', 'Ngày báo cáo không hợp lệ.');
+    }
+    const start = new Date(selected);
+    if (period === 'month') start.setUTCDate(1);
+    const end = new Date(start);
+    if (period === 'month') end.setUTCMonth(end.getUTCMonth() + 1);
+    else end.setUTCDate(end.getUTCDate() + 1);
+    const localDate = value => value.toISOString().slice(0, 10);
+    const utcSql = value => new Date(`${localDate(value)}T00:00:00+07:00`).toISOString().slice(0, 19).replace('T', ' ');
+    const startUtc = utcSql(start);
+    const endUtc = utcSql(end);
+    const scope = `source_channel IN ('WEB', 'STORE') ${channel === 'all' ? '' : 'AND source_channel = ?'} ${includeTest ? '' : 'AND is_test = FALSE'}`;
+    const params = [startUtc, endUtc, ...(channel === 'all' ? [] : [channel])];
+    const bucket = period === 'day'
+      ? "DATE_FORMAT(DATE_ADD(completed_at, INTERVAL 7 HOUR), '%H')"
+      : "DATE_FORMAT(DATE_ADD(completed_at, INTERVAL 7 HOUR), '%Y-%m-%d')";
+    const [completed] = await pool.execute(
+      `SELECT ${bucket} AS bucket, source_channel AS sourceChannel,
+       COUNT(*) AS orderCount, COALESCE(SUM(total_amount), 0) AS total
+       FROM orders WHERE completed_at >= ? AND completed_at < ? AND ${scope}
+       AND status = 'COMPLETED' AND payment_status = 'PAID'
+       GROUP BY bucket, source_channel ORDER BY bucket`, params
+    );
+    const [details] = period === 'day' ? await pool.execute(
+      `SELECT id, order_code AS orderCode, source_channel AS sourceChannel,
+       DATE_FORMAT(DATE_ADD(completed_at, INTERVAL 7 HOUR), '%Y-%m-%d %H:%i:%s') AS completedAtLocal,
+       total_amount AS total
+       FROM orders WHERE completed_at >= ? AND completed_at < ? AND ${scope}
+       AND status = 'COMPLETED' AND payment_status = 'PAID'
+       ORDER BY completed_at DESC, id DESC`, params
+    ) : [[]];
+    const [pending] = await pool.execute(
+      `SELECT source_channel AS sourceChannel, COUNT(*) AS orderCount,
+       COALESCE(SUM(total_amount), 0) AS total
+       FROM orders WHERE created_at >= ? AND created_at < ? AND ${scope}
+       AND status IN ('PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED')
+       GROUP BY source_channel`, params
+    );
+    const [completedUnpaid] = await pool.execute(
+      `SELECT source_channel AS sourceChannel, COUNT(*) AS orderCount,
+       COALESCE(SUM(total_amount), 0) AS total
+       FROM orders WHERE completed_at >= ? AND completed_at < ? AND ${scope}
+       AND status = 'COMPLETED' AND payment_status IN ('UNPAID', 'PENDING', 'FAILED')
+       GROUP BY source_channel`, params
+    );
+    res.json({ period, start: localDate(start), endExclusive: localDate(end), channel, includeTest,
+      completed: completed.map(row => ({ ...row, orderCount: Number(row.orderCount), total: Number(row.total) })),
+      details: details.map(row => ({ ...row, total: Number(row.total) })),
+      completedUnpaid: completedUnpaid.map(row => ({ ...row, orderCount: Number(row.orderCount), total: Number(row.total) })),
+      pending: pending.map(row => ({ ...row, orderCount: Number(row.orderCount), total: Number(row.total) })) });
   });
 
   app.get('/api/admin/inventory/movements', checkOrigin, requireAdmin, async (req, res) => {

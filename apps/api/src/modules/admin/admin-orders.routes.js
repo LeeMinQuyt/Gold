@@ -1,5 +1,5 @@
 const QRCode = require('qrcode');
-const { cancelWebOrder } = require('../orders/admin-cancellation');
+const { cancelAdminOrder } = require('../orders/admin-cancellation');
 
 module.exports = function registerAdminOrderRoutes({ app, pool, fail, checkOrigin, requireAdmin, createOrderCode, makeTransferContent, makeVietQrPayload }) {
   const requireOperator = (req, res, next) => ['OWNER', 'ADMIN', 'STAFF'].includes(req.admin.role) ? next() : fail(res, 403, 'ADMIN_FORBIDDEN', 'Không có quyền xử lý đơn hàng.');
@@ -11,8 +11,8 @@ module.exports = function registerAdminOrderRoutes({ app, pool, fail, checkOrigi
     if (!id || reason.length < 5 || reason.length > 500 || req.body?.confirmed !== true) {
       return fail(res, 400, 'INVALID_CANCELLATION', 'Vui lòng xác nhận hủy và nhập lý do từ 5 đến 500 ký tự.');
     }
-    const result = await cancelWebOrder(pool, { id, adminId: req.admin.id, reason });
-    if (result.error) return fail(res, result.error === 'ORDER_NOT_FOUND' ? 404 : 409, result.error, 'Chỉ hủy đơn website chưa giao và chưa ghi nhận thanh toán.');
+    const result = await cancelAdminOrder(pool, { id, adminId: req.admin.id, actorName: req.admin.fullName, actorRole: req.admin.role, reason });
+    if (result.error) return fail(res, result.error === 'ORDER_NOT_FOUND' ? 404 : 409, result.error, 'Chỉ hủy đơn chưa giao hoặc đơn tại quầy chưa hoàn tất, khi chưa ghi nhận thanh toán.');
     res.json({ order: await readOrder(id) });
   });
 
@@ -44,8 +44,12 @@ module.exports = function registerAdminOrderRoutes({ app, pool, fail, checkOrigi
        FROM order_items oi WHERE oi.order_id = ? ORDER BY oi.id`, [id]
     );
     const [history] = await pool.execute(
-      `SELECT previous_status AS previousStatus, new_status AS newStatus, note, created_at AS createdAt
-       FROM order_status_history WHERE order_id = ? ORDER BY id`, [id]
+      `SELECT h.previous_status AS previousStatus, h.new_status AS newStatus, h.note,
+       h.created_at AS createdAt, h.changed_by_admin_id AS actorAdminId,
+       COALESCE(h.actor_name_snapshot, a.full_name) AS actorName,
+       COALESCE(h.actor_role_snapshot, a.role) AS actorRole
+       FROM order_status_history h LEFT JOIN admin_users a ON a.id = h.changed_by_admin_id
+       WHERE h.order_id = ? ORDER BY h.id`, [id]
     );
     return { ...row, id: Number(row.id), subtotal: money(row.subtotal), discount: money(row.discount), shipping: money(row.shipping), total: money(row.total), items: items.map(item => ({ ...item, unitPrice: money(item.unitPrice), lineTotal: money(item.lineTotal) })), history,
       qrImageDataUrl: row.qrPayload ? await QRCode.toDataURL(row.qrPayload, { margin: 2, width: 360 }) : null };
@@ -101,14 +105,14 @@ module.exports = function registerAdminOrderRoutes({ app, pool, fail, checkOrigi
       }
       const extra = to === 'DELIVERED' ? ', delivered_at = UTC_TIMESTAMP()' : to === 'COMPLETED' ? ", completed_at = UTC_TIMESTAMP(), completion_source = 'STAFF'" : '';
       await connection.execute(`UPDATE orders SET status = ?, inventory_reserved = IF(?, FALSE, inventory_reserved), inventory_deducted = IF(?, TRUE, inventory_deducted) ${extra} WHERE id = ?`, [to, deductBankInventory, deductBankInventory, id]);
-      await connection.execute('INSERT INTO order_status_history (order_id, changed_by_admin_id, previous_status, new_status, note) VALUES (?, ?, ?, ?, ?)', [id, req.admin.id, order.status, to, options.note || null]);
+      await connection.execute('INSERT INTO order_status_history (order_id, changed_by_admin_id, actor_name_snapshot, actor_role_snapshot, previous_status, new_status, note) VALUES (?, ?, ?, ?, ?, ?, ?)', [id, req.admin.id, req.admin.fullName, req.admin.role, order.status, to, options.note || null]);
       await connection.commit();
       res.json({ order: await readOrder(id) });
     } catch (error) { await connection.rollback(); throw error; }
     finally { connection.release(); }
   }
-  app.post('/api/admin/orders/:id/confirm', checkOrigin, requireAdmin, requireOperator, (req, res) => transition(req, res, ['PENDING'], 'CONFIRMED', { note: 'Nhân viên xác nhận đơn hàng' }));
-  app.post('/api/admin/orders/:id/ship', checkOrigin, requireAdmin, requireOperator, (req, res) => transition(req, res, ['CONFIRMED', 'PROCESSING'], 'SHIPPED', { webOnly: true, note: 'Đơn đã bàn giao cho vận chuyển' }));
+  app.post('/api/admin/orders/:id/confirm', checkOrigin, requireAdmin, requireOperator, (req, res) => transition(req, res, ['PENDING'], 'CONFIRMED', { note: 'Đã tiếp nhận đơn hàng' }));
+  app.post('/api/admin/orders/:id/ship', checkOrigin, requireAdmin, requireOperator, (req, res) => transition(req, res, ['CONFIRMED', 'PROCESSING'], 'SHIPPED', { webOnly: true, note: 'Xác nhận đã bàn giao cho đơn vị vận chuyển' }));
   app.post('/api/admin/orders/:id/deliver', checkOrigin, requireAdmin, requireOperator, (req, res) => transition(req, res, ['SHIPPED'], 'DELIVERED', { webOnly: true, note: 'Nhân viên ghi nhận đã giao hàng; chờ khách xác nhận trong 1 giờ' }));
   app.post('/api/admin/orders/:id/complete-store', checkOrigin, requireAdmin, requireOperator, (req, res) => transition(req, res, ['CONFIRMED'], 'COMPLETED', { storeOnly: true, note: 'Đã giao hàng tại quầy và hoàn tất đơn' }));
 
@@ -127,7 +131,7 @@ module.exports = function registerAdminOrderRoutes({ app, pool, fail, checkOrigi
       }
       await connection.execute("UPDATE orders SET payment_status = 'PAID', status = 'COMPLETED', completed_at = UTC_TIMESTAMP(), completion_source = 'STAFF' WHERE id = ?", [id]);
       await connection.execute("UPDATE payments SET status = 'PAID', paid_at = UTC_TIMESTAMP() WHERE order_id = ? AND method = 'CASH'", [id]);
-      await connection.execute('INSERT INTO order_status_history (order_id, changed_by_admin_id, previous_status, new_status, note) VALUES (?, ?, ?, ?, ?)', [id, req.admin.id, order.status, 'COMPLETED', 'Nhân viên xác nhận đã nhận tiền mặt tại quầy']);
+      await connection.execute('INSERT INTO order_status_history (order_id, changed_by_admin_id, actor_name_snapshot, actor_role_snapshot, previous_status, new_status, note) VALUES (?, ?, ?, ?, ?, ?, ?)', [id, req.admin.id, req.admin.fullName, req.admin.role, order.status, 'COMPLETED', 'Xác nhận đã nhận tiền mặt tại quầy']);
       await connection.commit();
       res.json({ order: await readOrder(id) });
     } catch (error) { await connection.rollback(); throw error; }
@@ -191,7 +195,7 @@ module.exports = function registerAdminOrderRoutes({ app, pool, fail, checkOrigi
       }
       await connection.execute('INSERT INTO payments (order_id, store_bank_account_id, method, status, amount, transfer_content, qr_payload) VALUES (?, ?, ?, \'PENDING\', ?, ?, ?)',
         [orderId, bankAccount?.id || null, method, subtotal, transferContent, qrPayload]);
-      await connection.execute("INSERT INTO order_status_history (order_id, changed_by_admin_id, previous_status, new_status, note) VALUES (?, ?, NULL, 'PENDING', 'Đơn được tạo tại quầy')", [orderId, req.admin.id]);
+      await connection.execute("INSERT INTO order_status_history (order_id, changed_by_admin_id, actor_name_snapshot, actor_role_snapshot, previous_status, new_status, note) VALUES (?, ?, ?, ?, NULL, 'PENDING', 'Đơn được tạo tại quầy')", [orderId, req.admin.id, req.admin.fullName, req.admin.role]);
       await connection.commit();
       res.status(201).json({ order: await readOrder(orderId) });
     } catch (error) { await connection.rollback(); throw error; }
