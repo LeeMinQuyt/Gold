@@ -69,6 +69,7 @@ services:
     working_dir: /app
     environment:
       API_UPSTREAM: http://api:3000
+      PUBLIC_WEB_ORIGIN: ${PUBLIC_WEB_ORIGIN:-}
     command: ["node", "preview-server.js"]
     volumes:
       - ../apps/web:/app:ro
@@ -87,6 +88,7 @@ services:
     working_dir: /app
     environment:
       API_UPSTREAM: http://api:3000
+      PUBLIC_ADMIN_ORIGIN: ${PUBLIC_ADMIN_ORIGIN:-}
     command: ["node", "preview-server.js"]
     volumes:
       - ../apps/admin:/app:ro

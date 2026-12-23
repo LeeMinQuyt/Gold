@@ -6,6 +6,7 @@ const root = path.join(__dirname, 'public');
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml; charset=utf-8' };
 const port = Number(process.env.PORT || 4174);
 const upstream = new URL(process.env.API_UPSTREAM || 'http://127.0.0.1:3000');
+const publicOrigin = process.env.PUBLIC_ADMIN_ORIGIN ? new URL(process.env.PUBLIC_ADMIN_ORIGIN).origin : null;
 
 http.createServer((req, res) => {
   let pathname;
@@ -13,8 +14,9 @@ http.createServer((req, res) => {
   catch { res.writeHead(400).end('Invalid URL'); return; }
   if (pathname === '/api' || pathname.startsWith('/api/')) {
     const expectedOrigin = `http://${req.headers.host}`;
-    if (req.headers.origin && req.headers.origin !== expectedOrigin) { res.writeHead(403).end('Origin is not allowed'); return; }
-    const headers = { ...req.headers, host: upstream.host, origin: expectedOrigin };
+    const quickTunnelOrigin = req.headers.origin && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i.test(req.headers.origin);
+    if (req.headers.origin && req.headers.origin !== expectedOrigin && req.headers.origin !== publicOrigin && !quickTunnelOrigin) { res.writeHead(403).end('Origin is not allowed'); return; }
+    const headers = { ...req.headers, host: upstream.host, origin: 'http://localhost:4174' };
     const proxy = http.request({ hostname: upstream.hostname, port: upstream.port || 80, path: req.url, method: req.method, headers }, reply => {
       res.writeHead(reply.statusCode, { ...reply.headers, 'cache-control': 'no-store' });
       reply.pipe(res);

@@ -110,6 +110,7 @@ body{font-size:16px}.announcement{font-size:10px}.main-nav a{font-size:14px}.sec
 .auth-submit{width:100%;height:50px;font:600 13px var(--sans);letter-spacing:.02em}
 .auth-switch{margin:20px 0 0;text-align:center;color:#746d62;font-size:12px}
 .auth-switch a{font-weight:600}
+.auth-admin-link{margin:12px 0 0;text-align:center;color:var(--muted);font-size:11px}.auth-admin-link a{color:#876b3e;text-decoration:underline;text-underline-offset:3px}
 .auth-demo-note{margin:18px 0 0;padding:10px 12px;border-left:2px solid #c7a56a;background:#f7f5f0;color:#81796e;font-size:10px;line-height:1.6}
 .auth-message{margin:0;padding:11px 12px;background:#fff2ed;border:1px solid #ebd1c5;color:#843f25;font-size:12px;line-height:1.55}
 .auth-message[data-kind="success"]{background:#f1f5ee;border-color:#d5e0ce;color:#47613e}

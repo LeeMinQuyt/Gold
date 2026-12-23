@@ -1,58 +1,83 @@
-# YM Jewelry — hướng dẫn dùng bản thử nghiệm
+# Hướng dẫn trải nghiệm website YM Jewelry
 
-Tài liệu này mô tả những gì khách hàng và nhân viên có thể thử trên hệ thống hiện tại. Đây là môi trường thử nghiệm với sản phẩm minh họa; không dùng để ghi nhận giao dịch hoặc doanh thu thực tế. Tài khoản và mật khẩu thử được gửi riêng, không nằm trong tài liệu này.
+## Chào mừng bạn
 
-## 1. Địa chỉ và tài khoản
+Đây là bản dùng thử website YM Jewelry. Bạn có thể xem sản phẩm, tạo tài khoản, đặt thử đơn hàng và trải nghiệm phần quản lý cửa hàng. Sản phẩm và đơn hàng trong bản này chỉ phục vụ trải nghiệm, chưa dùng để mua bán thật.
 
-- Website khách hàng: địa chỉ bản thử nghiệm sẽ được cung cấp khi kết nối Cloudflare Named Tunnel. Khi chạy trên máy phát triển: `http://localhost:4173`.
-- Trang quản trị: chỉ dành cho chủ cửa hàng và người được cấp quyền. Khi chạy trên máy phát triển: `http://localhost:4174`.
-- Có ba tài khoản thử riêng: **khách hàng**, **nhân viên (STAFF)** và **quản trị (ADMIN)**. Chủ cửa hàng có tài khoản **OWNER** riêng, không dùng làm tài khoản thử.
-- Sau khi dọn dữ liệu, hệ thống có **14 sản phẩm minh họa** từ bộ seed ban đầu (4 mẫu danh mục và 10 mẫu có mã `YM-TEST-*`), không còn đơn hàng cũ. Đơn tạo trong quá trình thử sẽ xuất hiện từ thời điểm bắt đầu test.
+## Link truy cập
 
-## 2. Chức năng dành cho khách hàng
+Website khách hàng hiện mở tại <https://harvard-played-hey-clicking.trycloudflare.com>
 
-**Khách chưa đăng nhập** có thể xem trang chủ, danh mục và chi tiết sản phẩm; tìm kiếm, lọc theo nhóm/giá; xem ảnh lớn; thêm sản phẩm vào giỏ; chỉnh số lượng; đi tới checkout; chọn COD hoặc xem thông tin/QR chuyển khoản; tra cứu đơn bằng mã đơn và số điện thoại nhận hàng; xác nhận đã nhận hàng qua luồng tra cứu. Khách có thể đọc các trang câu chuyện, dịch vụ, khuyến mãi, liên hệ, hướng dẫn đo size và chính sách.
+Trang nhân viên và quản trị viên mở tại <https://connections-gzip-attending-chief.trycloudflare.com>
 
-**Khách đã đăng nhập** có thêm các chức năng đăng ký, đăng nhập, đăng xuất, yêu cầu đặt lại mật khẩu, cập nhật hồ sơ, quản lý địa chỉ nhận hàng, lưu sản phẩm yêu thích và xem đơn của mình. Thông tin nhận hàng được điền trước từ hồ sơ/địa chỉ đã lưu. Khách có thể hủy đơn đủ điều kiện và xác nhận đã nhận hàng trong trang tài khoản. Với đơn chuyển khoản của khách đăng nhập, tồn kho được giữ tối đa 30 phút trong lúc chờ thanh toán; khách vãng lai không có quyền giữ hàng theo cơ chế này.
+Nếu link không mở được, bản thử có thể đang tạm dừng.
 
-**Luồng thử đề xuất:** mở sản phẩm → chọn sản phẩm còn hàng → thêm vào giỏ → kiểm tra giỏ → đặt đơn COD bằng thông tin thử → lưu mã đơn → xem trạng thái trong tài khoản hoặc trang tra cứu. Không chuyển tiền thật vào QR khi thử nghiệm.
+## Tài khoản dùng thử
 
-## 3. Chức năng dành cho nhân viên (STAFF)
+| Mục đích | Email đăng nhập | Mật khẩu |
+| --- | --- | --- |
+| Khách hàng | `khach.test@ymjewelry.test` | `m7i7m0xYZzCfDsmcMRRYTFav` |
+| Nhân viên | `nhanvien.test@ymjewelry.test` | `Tl0PVQ9P_YKGi3OUBToGUmO-` |
+| Quản trị viên | `admin.test@ymjewelry.test` | `QwZC-bZ19iN9JZ8Ey1b5Apv3` |
 
-Nhân viên đăng nhập trang quản trị để xem Dashboard, danh sách đơn, chi tiết đơn, sản phẩm, tồn kho và khách hàng. Nhân viên có thể tiếp nhận hoặc hủy đơn đủ điều kiện, xác nhận bàn giao đơn website cho đơn vị vận chuyển, ghi nhận hàng đã giao, tạo đơn bán tại quầy và xác nhận đã nhận tiền mặt bằng cách nhập đúng mã đơn. Đơn tại quầy tạo nhầm nhưng chưa thanh toán có thể hủy kèm lý do; tồn kho hoặc lượng hàng giữ được khôi phục.
+Tài khoản khách hàng dùng trên website mua sắm. Tài khoản nhân viên và quản trị viên dùng trên trang quản lý cửa hàng ở link riêng bên trên.
 
-Mỗi hành động xử lý đơn được ghi trong **Lịch sử** với tên và vai trò tài khoản thực hiện. Tên tại thời điểm thao tác vẫn được giữ nếu sau này đổi tên tài khoản. Quyền STAFF hiện **không** cho thêm/sửa/xóa sản phẩm, điều chỉnh tồn kho, quản lý khuyến mãi, thay đổi trạng thái khách hàng hay quản lý tài khoản nhân viên.
+Để vào trang quản lý khi chạy trên máy phát triển, mở `http://localhost:4174` rồi chọn mục Đăng nhập. Trong trang đăng nhập khách hàng cũng có liên kết Mở trang quản trị. Bản link công khai hiện chỉ mở website khách hàng, vì vậy nhân viên và quản trị viên cần được cấp một địa chỉ quản trị riêng trước khi đưa ra ngoài.
 
-**Luồng đơn website:** Chờ xác nhận → nhân viên tiếp nhận → nhân viên xác nhận bàn giao vận chuyển → ghi nhận đã giao → khách xác nhận đã nhận. Nếu khách không xác nhận, hệ thống tự hoàn tất sau 1 giờ kể từ lúc ghi nhận đã giao. Hệ thống hiện vẫn cần nhân viên bấm các bước vận chuyển thủ công.
+## Bạn có thể thử trên website mua sắm
 
-**Luồng bán tại quầy:** chọn sản phẩm và số lượng → tạo đơn → nếu khách trả tiền mặt, nhập mã đơn để xác nhận đã thu tiền và hoàn tất. Nếu khách chọn chuyển khoản, hệ thống hiển thị số tiền và thông tin chuyển khoản, sau đó chờ đối soát thanh toán; việc quét QR không tự xác nhận đã thu tiền.
+- Xem sản phẩm, hình ảnh, giá và chất liệu.
+- Tìm kiếm, chọn nhóm trang sức và xem ảnh lớn.
+- Thêm sản phẩm vào giỏ, đổi số lượng hoặc bỏ sản phẩm.
+- Đăng ký, đăng nhập và cập nhật thông tin cá nhân.
+- Quản lý địa chỉ nhận hàng và lưu sản phẩm yêu thích.
+- Đặt thử đơn hàng bằng hình thức thanh toán khi nhận hàng.
+- Chọn chuyển khoản để xem số tiền, số tài khoản và mã QR.
+- Theo dõi đơn hàng và xác nhận đã nhận hàng.
+- Xem dịch vụ, câu chuyện YM, khuyến mãi, hướng dẫn đo size, liên hệ và chính sách.
 
-## 4. Chức năng dành cho quản trị (ADMIN) và chủ cửa hàng (OWNER)
+### Cách thử một đơn hàng
 
-ADMIN có các quyền xử lý đơn như STAFF, đồng thời có thể thêm/sửa/ẩn sản phẩm, quản lý mô tả, ảnh và thông số; điều chỉnh tồn kho có ghi lịch sử; tạo/sửa/ẩn chương trình khuyến mãi; xem và khóa/mở tài khoản khách; xem Dashboard và báo cáo vận hành theo ngày hoặc tháng. Trang **Sản phẩm tiếng Nhật** có chức năng tạo nội dung tiếng Nhật từ dữ liệu sản phẩm tiếng Việt khi nhà cung cấp AI được cấu hình; quản trị có thể xem, sửa và tạo lại nội dung. Nội dung AI vẫn cần người kiểm tra trước khi sử dụng để bán hàng.
+1. Mở một sản phẩm còn hàng.
+2. Bấm thêm vào giỏ hàng.
+3. Mở giỏ hàng và bấm tiến hành đặt hàng.
+4. Điền thông tin nhận hàng hoặc đăng nhập bằng tài khoản khách hàng mẫu.
+5. Chọn thanh toán khi nhận hàng để thử nhanh.
+6. Ghi lại mã đơn sau khi đặt.
+7. Vào tài khoản hoặc trang tra cứu để xem trạng thái.
 
-OWNER có thêm quyền tạo tài khoản ADMIN/STAFF, thay đổi quyền và vô hiệu hóa tài khoản. Tài khoản ADMIN thử **không** được cấp quyền quản lý nhân viên, để có thể kiểm tra rõ ranh giới giữa ADMIN và OWNER.
+Mã QR trong bản dùng thử chỉ để kiểm tra giao diện và thông tin. Vui lòng không chuyển tiền thật.
 
-Dashboard Cửa hàng + Website hiển thị đơn và giá trị theo dữ liệu hiện có. Trang TikTok đang để trạng thái chưa kết nối. Báo cáo doanh thu hiện là **báo cáo vận hành**, lọc theo ngày/tháng và nguồn Website/Cửa hàng; không phải báo cáo kế toán hoặc số tiền đã đối soát ngân hàng.
+## Nhân viên có thể làm gì
 
-## 5. Những phần đã có giao diện hoặc dữ liệu nhưng chưa tự động hoàn chỉnh
+Nhân viên có thể xem đơn hàng, mở chi tiết đơn, tiếp nhận đơn mới, xác nhận bàn giao cho đơn vị giao hàng, ghi nhận đã giao, tạo đơn cho khách mua tại cửa hàng và xác nhận đã nhận tiền mặt bằng mã đơn.
 
-- Website có tính phí giao hàng theo khu vực và miễn phí giao hàng theo ngưỡng đơn hiện cấu hình. Chưa lấy phí thực tế, mã vận đơn hoặc thời gian giao dự kiến trực tiếp từ hãng vận chuyển.
-- Checkout hiển thị QR/nội dung chuyển khoản; chưa có dịch vụ xác nhận tiền về tài khoản. Không coi việc tạo QR hoặc khách bấm xác nhận là bằng chứng đã thanh toán.
-- Trang khuyến mãi đọc chương trình đang hoạt động từ database; mã giảm giá chưa được trừ tự động vào tiền checkout.
-- Trang liên hệ và biểu mẫu nhận tin có giao diện, nhưng chưa có quy trình tiếp nhận/gửi dữ liệu hoàn chỉnh ở backend.
-- Quên mật khẩu cần cấu hình dịch vụ email để gửi liên kết đặt lại cho người dùng ngoài môi trường phát triển.
-- Ảnh và thông số của bộ sản phẩm seed là nội dung minh họa, không phải thông tin kiểm định của hàng bán thật.
+Đơn tạo nhầm nhưng chưa thanh toán có thể hủy kèm lý do. Hàng sẽ được trả lại số lượng ban đầu. Mỗi thao tác đều lưu tên người thực hiện trong lịch sử đơn.
 
-## 6. Hướng phát triển tiếp theo
+Trình tự đơn website là đơn mới, tiếp nhận, bàn giao giao hàng, đã giao, khách xác nhận đã nhận và hoàn tất. Nếu khách không xác nhận, đơn tự hoàn tất sau một giờ kể từ lúc ghi nhận đã giao.
 
-1. **Thanh toán và đối soát:** nhận thông báo giao dịch từ nhà cung cấp thứ ba, đối chiếu mã đơn, số tiền và trạng thái, xử lý giao dịch trùng/sai/hoàn tiền trước khi cập nhật đơn. Chủ cửa hàng sẽ triển khai phần kết nối này.
-2. **Vận chuyển:** kết nối API Viettel Post để tạo vận đơn, lấy phí và theo dõi hành trình; nhận webhook có xác thực để tự chuyển trạng thái đang giao/đã giao. Nhân viên vẫn cần có cách xử lý khi webhook đến chậm hoặc sai dữ liệu.
-3. **Báo cáo tài chính:** bổ sung phí sàn, phí vận chuyển thực tế, giá vốn, thuế, hoàn tiền và dữ liệu đối soát để có báo cáo kế toán chính xác hơn Dashboard hiện tại.
-4. **Chăm sóc khách hàng qua Zalo:** kết nối kênh Zalo phù hợp để hỗ trợ khách, gửi thông báo đơn và xây dựng chatbot trả lời các câu hỏi thường gặp. Cần xác định kênh, quyền truy cập và phạm vi dữ liệu trước khi triển khai.
-5. **TikTok Shop:** phần Dashboard TikTok và đồng bộ sản phẩm/đơn hàng hiện chưa hoạt động với shop thật. Việc kết nối API vẫn đang vướng thủ tục/xét duyệt tư cách của tài khoản ứng dụng với TikTok Partner Center. Sau khi được chấp thuận và shop ủy quyền, mới tiếp tục đồng bộ qua Product API, Order API và webhook.
-6. **Nội dung tiếng Nhật:** tiếp tục hoàn thiện quy trình duyệt bản dịch AI, ảnh bìa, thuộc tính và nội dung trước khi đăng lên kênh bán phù hợp. Việc tự đăng sản phẩm TikTok phụ thuộc vào quyền API được cấp ở mục trên.
+## Quản trị viên có thể làm gì
 
-## 7. Góp ý khi thử nghiệm
+Quản trị viên có thể xử lý đơn như nhân viên, thêm sửa ẩn sản phẩm, cập nhật ảnh, giá, chất liệu và kích cỡ, điều chỉnh số lượng hàng, quản lý khuyến mãi, xem khách hàng, khóa hoặc mở tài khoản khách hàng và xem báo cáo theo ngày hoặc tháng.
 
-Khi gặp lỗi, vui lòng ghi lại **trang đang xem, thao tác đã thực hiện, mã đơn nếu có, thời điểm và ảnh chụp màn hình**. Không gửi mật khẩu, mã xác thực hoặc thông tin ngân hàng trong báo cáo lỗi.
+Trang sản phẩm tiếng Nhật có thể tạo nội dung từ thông tin tiếng Việt khi dịch vụ AI đã được cấu hình. Người phụ trách vẫn cần kiểm tra nội dung trước khi sử dụng.
+
+## Cách hiểu các con số
+
+- Đơn đang xử lý là những đơn chưa hoàn tất.
+- Tiền đã ghi nhận là tiền của đơn đã được đánh dấu đã thanh toán.
+- Tiền chờ thanh toán là tiền của đơn chưa được ghi nhận thanh toán.
+- Báo cáo hiện dùng để theo dõi hoạt động. Báo cáo chưa tính đầy đủ phí giao hàng, phí sàn, giá vốn, thuế và tiền hoàn.
+
+## Những phần sẽ hoàn thiện sau
+
+- Tự kiểm tra tiền chuyển khoản qua ngân hàng hoặc bên thứ ba.
+- Tự lấy phí, tạo mã và theo dõi giao hàng qua Viettel Post.
+- Tự trừ mã giảm giá vào đơn hàng.
+- Kết nối Zalo để gửi thông báo và hỗ trợ khách hàng bằng chatbot.
+- Đồng bộ sản phẩm và đơn hàng TikTok Shop. Phần này đang chờ hoàn tất thủ tục và quyền sử dụng API với TikTok Partner Center.
+- Tạo nội dung tiếng Nhật bằng AI và duyệt trước khi đăng.
+
+## Cách báo lỗi
+
+Hãy gửi trang đang xem, nút vừa bấm, mã đơn nếu có, ảnh chụp màn hình và thời điểm xảy ra lỗi. Không gửi mật khẩu, mã xác nhận hoặc thông tin chuyển khoản vào phần báo lỗi.
